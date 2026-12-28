@@ -68,6 +68,15 @@ The default suits an 18 x 6 cm window seen from 15 cm.
 Settings > *Épingler l'application*, then confirm. She can no longer leave the app by accident. To
 leave, use *Désépingler l'application* in the settings. Pinning ends when the phone restarts.
 
+### L-shaped marker (optional)
+
+A loose, flat L in matte green, magenta or red picks the text to read. Lay it with its vertical arm
+left of the text and its horizontal arm underlining the last line. Lisette reads what is inside: the
+height of the vertical arm decides how much. Without the L in view, the whole window is read.
+
+Choose its colour under *Repère en L*. Green or magenta are safer than red, which is common in
+print. Moving the L back to a text reads it again at once, without the 30-second wait.
+
 ### Other settings
 
 | Setting | Meaning |
@@ -104,6 +113,7 @@ adb shell am instrument -w app.lisette.test/androidx.test.runner.AndroidJUnitRun
 | `language` | French or German per paragraph | decision only |
 | `speech` | Offline voices, sentence queue | |
 | `reader` | State machine (pure), and `AutoReader`, which connects everything | in part |
+| `marker` | Finds the L and the lines inside it | yes |
 | `window` | Window geometry | yes |
 | `settings` | Saved settings | |
 | `ui` | The reader's screen, settings, technical view | |

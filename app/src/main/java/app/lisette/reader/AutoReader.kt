@@ -9,6 +9,9 @@ import app.lisette.camera.CameraController
 import app.lisette.camera.Photo
 import app.lisette.language.Language
 import app.lisette.language.LanguageDetector
+import app.lisette.marker.Marker
+import app.lisette.marker.PixelImage
+import app.lisette.marker.findMarker
 import app.lisette.motion.Motion
 import app.lisette.motion.MotionDetector
 import app.lisette.ocr.OcrResult
@@ -24,7 +27,10 @@ import app.lisette.text.findOverlap
 import app.lisette.text.layOutRows
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /** A paragraph as it will be read. */
@@ -34,6 +40,7 @@ data class ReadParagraph(val text: String, val language: Language)
 class Reading(
     val photo: Photo,
     val result: OcrResult,
+    val marker: Marker?,
     val paragraphs: List<ReadParagraph>,
     val skippedRows: Int,
     val captureMs: Long,
@@ -57,7 +64,7 @@ class AutoReader(
 
     private val recognizer = TextRecognizer()
     private val languageDetector = LanguageDetector()
-    private val detector = MotionDetector()
+    private var detector = MotionDetector()
     private var machine = ReadingStateMachine(settings.reading)
     private val tone: ToneGenerator? = try {
         ToneGenerator(AudioManager.STREAM_MUSIC, TONE_VOLUME)
@@ -69,6 +76,8 @@ class AutoReader(
 
     // What is being said; null when silent or for a mere message.
     private var session: ReadingSession? = null
+    // Where the marker lay in the last photo.
+    private var lastMarker: Marker? = null
     private var language = settings.defaultLanguage
     private var capture: Job? = null
     private var lastProblemAt = -PROBLEM_INTERVAL_MS
@@ -77,7 +86,8 @@ class AutoReader(
         private set
 
     fun start() {
-        detector.reset()
+        detector = MotionDetector(noticeSmallObjects = settings.markerColour != null)
+        lastMarker = null
         machine = ReadingStateMachine(settings.reading)
         language = settings.defaultLanguage
         speaker.rate = settings.speechRate
@@ -126,18 +136,23 @@ class AutoReader(
             val start = SystemClock.elapsedRealtime()
             val photo = camera.takePhoto(onShutter = ::beep).crop(settings.window)
             val captured = SystemClock.elapsedRealtime()
-            val result = recognizer.recognize(photo.bitmap, photo.rotationDegrees)
+            val (result, marker) = coroutineScope {
+                val marker = async(Dispatchers.Default) { findMarker(photo) }
+                recognizer.recognize(photo.bitmap, photo.rotationDegrees) to marker.await()
+            }
             val done = SystemClock.elapsedRealtime()
 
-            val rows = layOutRows(result.lines, photo.uprightWidth, photo.uprightHeight)
+            val lines = marker?.select(result.lines, photo.uprightWidth) ?: result.lines
+            val rows = layOutRows(lines, photo.uprightWidth, photo.uprightHeight)
             val languages = detectLanguages(rows)
             // From here on nothing suspends, so speech cannot end between deciding and queueing.
-            val plan = continueOrRestart(rows, photo.focused, languages)
+            val plan = continueOrRestart(rows, marker, photo.focused, languages)
             machine.onCaptureHandled(speaker.isSpeaking)
             listener.onReading(
                 Reading(
                     photo,
                     result,
+                    marker,
                     plan.paragraphs.map { p ->
                         ReadParagraph(p.sentences.joinToString(" ") { it.text }, languages.getValue(p.context))
                     },
@@ -161,9 +176,18 @@ class AutoReader(
             paragraph.context to language
         }
 
+    private fun findMarker(photo: Photo): Marker? {
+        val colour = settings.markerColour ?: return null
+        val small = photo.thumbnail(MARKER_SEARCH_PX)
+        val pixels = IntArray(small.width * small.height)
+        small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
+        return findMarker(PixelImage(small.width, small.height, pixels), colour)
+    }
+
     /** Keeps talking if the window still shows text of the current reading, else starts afresh. */
     private fun continueOrRestart(
         rows: List<TextRow>,
+        marker: Marker?,
         focused: Boolean,
         languages: Map<String, Language>,
     ): ReadingPlan {
@@ -171,6 +195,9 @@ class AutoReader(
         fun sentences(plan: ReadingPlan) = plan.paragraphs.flatMap { paragraph ->
             paragraph.sentences.map { SpokenSentence(it.text, languages.getValue(paragraph.context)) }
         }
+
+        val markerMoved = marker != null && marker.hasMovedFrom(lastMarker)
+        lastMarker = marker
 
         val current = session
         val overlap = if (current == null) emptySet() else findOverlap(texts, current.rows)
@@ -182,7 +209,11 @@ class AutoReader(
         }
 
         speaker.stop() // Also commits what was read to memory.
-        val plan = ReadingPlan(rows, memory.findRead(texts, SystemClock.elapsedRealtime()))
+        val markerResting = marker != null && !markerMoved
+        val read = memory.findRead(texts, SystemClock.elapsedRealtime(), evenLongAgo = markerResting)
+        // Pointing at text that was read before is a request to hear it again.
+        val again = markerMoved && read.size == rows.size
+        val plan = ReadingPlan(rows, if (again) emptySet() else read)
         if (rows.isEmpty()) {
             speaker.speak(problem(focused))
         } else if (speaker.speak(sentences(plan))) {
@@ -207,6 +238,7 @@ class AutoReader(
     }
 
     private companion object {
+        const val MARKER_SEARCH_PX = 400
         const val PROBLEM_INTERVAL_MS = 20_000L
         const val TONE_VOLUME = 25 // Of 100, on top of the media volume.
         const val TONE_MS = 80

@@ -2,6 +2,7 @@ package app.lisette.camera
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -42,6 +43,16 @@ class Photo(
 
     val uprightWidth: Int get() = if (rotationDegrees % 180 == 0) bitmap.width else bitmap.height
     val uprightHeight: Int get() = if (rotationDegrees % 180 == 0) bitmap.height else bitmap.width
+
+    /** Small upright copy, at most [maxWidth] pixels wide. */
+    fun thumbnail(maxWidth: Int): Bitmap {
+        val scale = minOf(1f, maxWidth.toFloat() / uprightWidth)
+        val matrix = Matrix().apply {
+            postScale(scale, scale)
+            postRotate(rotationDegrees.toFloat())
+        }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    }
 
     /** Only the part inside [window], at full resolution and with the same rotation. */
     fun crop(window: WindowRect): Photo {

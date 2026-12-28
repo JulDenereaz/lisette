@@ -17,8 +17,15 @@ data class Motion(val recent: Float, val drift: Float)
  * Compares small grey images. Cells and smoothing cover a few square millimetres of paper, so sensor
  * noise and slight blur from autofocus average out. Brightness and contrast are normalised, so exposure
  * changes do not count as movement.
+ *
+ * With [noticeSmallObjects], a marker moved over a resting page counts too, although most of the
+ * picture stays the same.
  */
-class MotionDetector(private val columns: Int = GRID_COLUMNS, private val rows: Int = GRID_ROWS) {
+class MotionDetector(
+    private val noticeSmallObjects: Boolean = false,
+    private val columns: Int = GRID_COLUMNS,
+    private val rows: Int = GRID_ROWS,
+) {
     private class Frame(val time: Long, val cells: FloatArray)
 
     private val history = ArrayDeque<Frame>()
@@ -74,10 +81,26 @@ class MotionDetector(private val columns: Int = GRID_COLUMNS, private val rows: 
 
     private fun bestDifference(a: FloatArray, b: FloatArray): Float {
         var best = Float.MAX_VALUE
+        var bestDx = 0
+        var bestDy = 0
         for (dy in -MAX_SHIFT_Y..MAX_SHIFT_Y) for (dx in -MAX_SHIFT_X..MAX_SHIFT_X) {
-            best = minOf(best, difference(a, b, dx, dy))
+            val difference = difference(a, b, dx, dy)
+            if (difference < best) { best = difference; bestDx = dx; bestDy = dy }
         }
-        return best
+        return if (noticeSmallObjects) max(best, LOCAL_WEIGHT * localDifference(a, b, bestDx, bestDy)) else best
+    }
+
+    /** Mean difference of the few blocks that changed most. */
+    private fun localDifference(a: FloatArray, b: FloatArray, dx: Int, dy: Int): Float {
+        val sums = FloatArray((columns / BLOCK) * (rows / BLOCK))
+        for (y in max(0, -dy) until minOf(rows, rows - dy)) {
+            for (x in max(0, -dx) until minOf(columns, columns - dx)) {
+                val block = y / BLOCK * (columns / BLOCK) + x / BLOCK
+                sums[block] += abs(a[y * columns + x] - b[(y + dy) * columns + x + dx])
+            }
+        }
+        sums.sortDescending()
+        return 100f * sums.take(CHANGED_BLOCKS).sum() / (CHANGED_BLOCKS * BLOCK * BLOCK)
     }
 
     /** Mean difference where [b], shifted by whole cells, overlaps [a]. */
@@ -94,6 +117,11 @@ class MotionDetector(private val columns: Int = GRID_COLUMNS, private val rows: 
     private companion object {
         const val COMPARE_MS = 200L
         const val MIN_SPREAD = 6f
+
+        // Blocks of about 15 x 7 mm. A nudged page changes all of them a little, a marker a few a lot.
+        const val BLOCK = 12
+        const val CHANGED_BLOCKS = 5
+        const val LOCAL_WEIGHT = 0.5f
 
         // In cells: about 2.5 mm each way.
         const val MAX_SHIFT_X = 2

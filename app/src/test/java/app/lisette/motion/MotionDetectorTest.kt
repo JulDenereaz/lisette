@@ -71,6 +71,43 @@ class MotionDetectorTest {
         println("moves $scores")
         scores.forEach(::assertMoved)
     }
+    /** The page with an L of 110 x 40 mm and 8 mm wide, its corner at ([x], [y]) in the area. */
+    private fun withMarker(x: Int, y: Int, dx: Int = 0, dy: Int = 0, seed: Int = 0): FloatArray {
+        val random = Random(seed)
+        val bytes = ByteArray(width * height)
+        for (py in 0 until height) for (px in 0 until width) {
+            val mx = px + dx - area.left - x
+            val my = area.top + y - py - dy
+            val onMarker = mx in 0..350 && my in 0..26 || mx in 0..26 && my in 0..128
+            val value = (if (onMarker) 125f else page[py + 200 + dy][px + 200 + dx]) + random.nextInt(-8, 9)
+            bytes[py * width + px] = value.toInt().toByte()
+        }
+        return sampleGrid(ByteBuffer.wrap(bytes), width, area)
+    }
+
+    private fun markerDrift(to: FloatArray, from: FloatArray): Float {
+        val detector = MotionDetector(noticeSmallObjects = true)
+        detector.onFrame(0, from)
+        detector.markReference()
+        return detector.onFrame(300, to)!!.drift
+    }
+
+    @Test fun markerMovedByALineIsMovementButNudgesAreNot() {
+        val start = withMarker(60, 150)
+        val moves = listOf(withMarker(60, 166, seed = 1), withMarker(60, 134, seed = 1), withMarker(80, 150, seed = 1), frame(seed = 1))
+            .map { markerDrift(it, start) }
+        val nudges = (-6..6).flatMap {
+            listOf(
+                markerDrift(withMarker(60, 150, dx = it, seed = 1), start), markerDrift(withMarker(60, 150, dy = it, seed = 1), start),
+                markerDrift(frame(dx = it, seed = 1), frame()), markerDrift(frame(dy = it, seed = 1), frame()),
+            )
+        }
+        println("marker moves $moves")
+        println("marker nudges max ${nudges.max()} still ${markerDrift(withMarker(60, 150, seed = 1), start)}")
+        moves.forEach(::assertMoved)
+        assertTrue("${nudges.max()}", nudges.max() < config.moveThreshold)
+    }
+
     @Test fun blankSheetIsStill() {
         val random = Random(3)
         fun blank() = FloatArray(GRID_COLUMNS * GRID_ROWS) { 180f + random.nextFloat() }

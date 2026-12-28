@@ -5,8 +5,6 @@ import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
-import android.graphics.Bitmap
-import android.graphics.Matrix
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
@@ -25,7 +23,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import app.lisette.R
 import app.lisette.camera.CameraController
-import app.lisette.camera.Photo
 import app.lisette.camera.describeBackCameras
 import app.lisette.databinding.ActivityMainBinding
 import app.lisette.language.Language
@@ -251,7 +248,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
     override fun onReading(reading: Reading) {
         if (screen != Screen.DEBUG) return
         val photo = reading.photo
-        views.debug.crop.setImageBitmap(thumbnail(photo))
+        views.debug.crop.setImageBitmap(photo.thumbnail(THUMBNAIL_PX))
         views.debug.status.text = getString(
             R.string.result_stats,
             photo.bitmap.width,
@@ -264,23 +261,17 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             reading.ocrMs,
         )
         val skipped = if (reading.skippedRows > 0) listOf(getString(R.string.already_read, reading.skippedRows)) else emptyList()
+        val marker = when {
+            settings.markerColour == null -> emptyList()
+            reading.marker == null -> listOf(getString(R.string.marker_missing))
+            else -> listOf(getString(R.string.marker_found, Math.toDegrees(reading.marker.angle).roundToInt()))
+        }
         val read = reading.paragraphs.map { "[${it.language.code}] ${it.text}" }
-        views.debug.result.text = (skipped + read).joinToString("\n\n").ifEmpty { getString(R.string.no_text) }
+        views.debug.result.text = (marker + skipped + read).joinToString("\n\n").ifEmpty { getString(R.string.no_text) }
     }
 
     override fun onCaptureFailed(error: Exception) {
         views.debug.status.text = describe(error)
-    }
-
-    /** Small upright copy for the screen. */
-    private fun thumbnail(photo: Photo): Bitmap {
-        val source = photo.bitmap
-        val scale = minOf(1f, THUMBNAIL_PX / maxOf(source.width, source.height))
-        val matrix = Matrix().apply {
-            postScale(scale, scale)
-            postRotate(photo.rotationDegrees.toFloat())
-        }
-        return Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
     }
 
     // Problems and settings
@@ -351,6 +342,6 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
     private fun describe(e: Exception) = getString(R.string.error, e.message ?: e.javaClass.simpleName)
 
     private companion object {
-        const val THUMBNAIL_PX = 1000f
+        const val THUMBNAIL_PX = 1000
     }
 }

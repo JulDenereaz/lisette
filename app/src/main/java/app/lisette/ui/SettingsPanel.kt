@@ -5,6 +5,7 @@ import android.widget.TextView
 import app.lisette.R
 import app.lisette.databinding.PanelSettingsBinding
 import app.lisette.language.Language
+import app.lisette.marker.MarkerColour
 import app.lisette.settings.Settings
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -29,6 +30,15 @@ class SettingsPanel(private val views: PanelSettingsBinding, private val setting
             views.keepSpeaking, views.keepSpeakingLabel, 0f, 8f, 1f, settings.keepSpeakingMs / 1000f,
             { settings.keepSpeakingMs = (it * 1000).toLong() },
         ) { context.getString(R.string.setting_keep_speaking, it.roundToInt()) }
+
+        val markers = mapOf(
+            R.id.markerNone to null,
+            R.id.markerGreen to MarkerColour.GREEN,
+            R.id.markerMagenta to MarkerColour.MAGENTA,
+            R.id.markerRed to MarkerColour.RED,
+        )
+        views.markers.check(markers.entries.first { it.value == settings.markerColour }.key)
+        views.markers.setOnCheckedChangeListener { _, id -> settings.markerColour = markers[id] }
 
         views.languages.check(if (settings.defaultLanguage == Language.GERMAN) R.id.german else R.id.french)
         views.languages.setOnCheckedChangeListener { _, id ->

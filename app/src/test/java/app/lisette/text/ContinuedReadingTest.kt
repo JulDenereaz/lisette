@@ -92,6 +92,11 @@ class ContinuedReadingTest {
         assertEquals(page.joinToString(" "), read(page, 31_000))
     }
 
+    @Test fun canRecogniseOldTextOnRequest() {
+        read(page, 0)
+        assertEquals(page.indices.toSet(), memory.findRead(page, 600_000, evenLongAgo = true))
+    }
+
     @Test fun anotherPageIsReadInFull() {
         read(page, 0)
         val other = listOf("Sehr geehrte Damen und Herren, wir danken Ihnen", "für Ihren Brief und melden uns bald.")

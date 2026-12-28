@@ -2,6 +2,7 @@ package app.lisette.settings
 
 import android.content.Context
 import app.lisette.language.Language
+import app.lisette.marker.MarkerColour
 import app.lisette.reader.DEFAULT_SENSITIVITY
 import app.lisette.reader.ReadingConfig
 import app.lisette.reader.moveThresholdFor
@@ -37,6 +38,11 @@ class Settings(context: Context, name: String = "settings") {
     var speechRate: Float
         get() = prefs.getFloat("speech_rate", Speaker.DEFAULT_RATE)
         set(value) = prefs.edit().putFloat("speech_rate", value).apply()
+
+    /** Null when no marker is used. */
+    var markerColour: MarkerColour?
+        get() = MarkerColour.entries.find { it.name == prefs.getString("marker_colour", null) }
+        set(value) = prefs.edit().putString("marker_colour", value?.name).apply()
 
     var defaultLanguage: Language
         get() = Language.entries.find { it.code == prefs.getString("default_language", null) } ?: Language.FRENCH

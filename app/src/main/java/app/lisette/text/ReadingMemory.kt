@@ -15,9 +15,9 @@ class ReadingMemory(private val expiryMs: Long = 30_000) {
         rememberedAt = nowMs
     }
 
-    /** Indexes of the [rows] that were already read. */
-    fun findRead(rows: List<String>, nowMs: Long): Set<Int> {
-        if (remembered.isEmpty() || nowMs - rememberedAt > expiryMs) return emptySet()
+    /** Indexes of the [rows] that were already read, recently or, with [evenLongAgo], at any time. */
+    fun findRead(rows: List<String>, nowMs: Long, evenLongAgo: Boolean = false): Set<Int> {
+        if (remembered.isEmpty() || !evenLongAgo && nowMs - rememberedAt > expiryMs) return emptySet()
         return findOverlap(rows, remembered)
     }
 }
