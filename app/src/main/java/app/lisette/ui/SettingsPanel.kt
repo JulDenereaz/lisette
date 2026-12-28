@@ -34,6 +34,7 @@ class SettingsPanel(private val views: PanelSettingsBinding, private val setting
         val markers = mapOf(
             R.id.markerNone to null,
             R.id.markerGreen to MarkerColour.GREEN,
+            R.id.markerBlue to MarkerColour.BLUE,
             R.id.markerMagenta to MarkerColour.MAGENTA,
             R.id.markerRed to MarkerColour.RED,
         )

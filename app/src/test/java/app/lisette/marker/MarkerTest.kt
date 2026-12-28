@@ -72,6 +72,8 @@ class MarkerTest {
     @Test fun acceptsEachColourAndOnlyThat() {
         assertNotNull(findMarker(l(red), MarkerColour.RED))
         assertNotNull(findMarker(l(0xFFC8328C.toInt()), MarkerColour.MAGENTA))
+        assertNotNull(findMarker(l(0xFF2860B4.toInt()), MarkerColour.BLUE))
+        assertNotNull("bright pink", findMarker(l(0xFFE6508C.toInt()), MarkerColour.MAGENTA))
         assertNull(findMarker(l(red), MarkerColour.GREEN))
         assertNull(findMarker(l(), MarkerColour.MAGENTA))
     }
@@ -79,6 +81,28 @@ class MarkerTest {
     @Test fun acceptsWarmOrDimLight() {
         assertNotNull(findMarker(l(0xFF4F9A3A.toInt()), MarkerColour.GREEN))
         assertNotNull(findMarker(l(0xFF1A5C2C.toInt()), MarkerColour.GREEN))
+    }
+
+    /** Fingers hide part of the horizontal arm, or lie across it. */
+    @Test fun fingersOnTheUnderlineDoNotHideTheL() {
+        val skin = 0xFFD29B7D.toInt()
+        for (colour in listOf(green to MarkerColour.GREEN, 0xFF2860B4.toInt() to MarkerColour.BLUE, 0xFFE6508C.toInt() to MarkerColour.MAGENTA)) {
+            for (fingers in listOf(200f..260f, 140f..170f)) {
+                val marker = findMarker(
+                    picture { x, y ->
+                        when {
+                            x in fingers && y > 90 -> skin
+                            x in 60f..74f && y in 40f..110f || x in 60f..260f && y in 96f..110f -> colour.first
+                            else -> null
+                        }
+                    },
+                    colour.second,
+                )
+                assertNotNull("${colour.second} $fingers", marker)
+                assertEquals(0.17f, marker!!.left, 0.02f)
+                assertEquals(0.26f, marker.bottom, 0.02f)
+            }
+        }
     }
 
     @Test fun ignoresOtherColouredShapes() {

@@ -13,7 +13,10 @@ import kotlin.math.sqrt
 /** Colours the L-shaped marker can have, as hue ranges in degrees. */
 enum class MarkerColour(private val from: Float, private val to: Float) {
     GREEN(85f, 170f),
-    MAGENTA(285f, 340f),
+    BLUE(190f, 255f),
+
+    /** Also covers bright pink. */
+    MAGENTA(285f, 350f),
     RED(345f, 15f);
 
     fun matches(argb: Int): Boolean {

@@ -70,12 +70,12 @@ leave, use *Désépingler l'application* in the settings. Pinning ends when the 
 
 ### L-shaped marker (optional)
 
-A loose, flat L in matte green, magenta or red picks the text to read. Lay it with its vertical arm
+A loose, flat L in matte green, blue, bright pink or red picks the text to read. Lay it with its vertical arm
 left of the text and its horizontal arm underlining the last line. Lisette reads what is inside: the
 height of the vertical arm decides how much. Without the L in view, the whole window is read.
 
-Choose its colour under *Repère en L*. Green or magenta are safer than red, which is common in
-print. Moving the L back to a text reads it again at once, without the 30-second wait.
+Choose its colour under *Repère en L*. Red is the least reliable: it is common in print and
+close to skin, so fingers on the L can hide it. Hold the L by the right end of its horizontal arm. Moving the L back to a text reads it again at once, without the 30-second wait.
 
 ### Other settings
 

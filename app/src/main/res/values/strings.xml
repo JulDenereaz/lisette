@@ -50,7 +50,8 @@
     <string name="setting_marker">Repère en L posé sur la page</string>
     <string name="marker_none">Aucun</string>
     <string name="marker_green">Vert</string>
-    <string name="marker_magenta">Magenta</string>
+    <string name="marker_blue">Bleu</string>
+    <string name="marker_magenta">Rose vif ou magenta</string>
     <string name="marker_red">Rouge</string>
     <string name="marker_found">(repère trouvé, incliné de %1$d°)</string>
     <string name="marker_missing">(repère non trouvé : toute la fenêtre est lue)</string>

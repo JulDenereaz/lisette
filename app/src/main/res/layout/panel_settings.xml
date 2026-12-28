@@ -112,6 +112,12 @@
                 android:text="@string/marker_green" />
 
             <RadioButton
+                android:id="@+id/markerBlue"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/marker_blue" />
+
+            <RadioButton
                 android:id="@+id/markerMagenta"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
