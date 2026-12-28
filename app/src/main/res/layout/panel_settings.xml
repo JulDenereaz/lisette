@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/close"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/close" />
+
+        <TextView
+            android:id="@+id/problem"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#FF8A80"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/grantCamera"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="@string/grant_permission" />
+
+        <Button
+            android:id="@+id/installVoices"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="@string/install_voices" />
+
+        <Button
+            android:id="@+id/calibrate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/calibrate" />
+
+        <TextView
+            android:id="@+id/rateLabel"
+            style="@style/SettingLabel" />
+
+        <SeekBar
+            android:id="@+id/rate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:contentDescription="@string/setting_slider" />
+
+        <Button
+            android:id="@+id/testFrench"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/test_french" />
+
+        <Button
+            android:id="@+id/testGerman"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/test_german" />
+
+        <TextView
+            style="@style/SettingLabel"
+            android:text="@string/setting_language" />
+
+        <RadioGroup
+            android:id="@+id/languages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/french"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="@string/french" />
+
+            <RadioButton
+                android:id="@+id/german"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="@string/german" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/stillnessLabel"
+            style="@style/SettingLabel" />
+
+        <SeekBar
+            android:id="@+id/stillness"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:contentDescription="@string/setting_slider" />
+
+        <TextView
+            android:id="@+id/sensitivityLabel"
+            style="@style/SettingLabel" />
+
+        <SeekBar
+            android:id="@+id/sensitivity"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:contentDescription="@string/setting_slider" />
+
+        <TextView
+            android:id="@+id/keepSpeakingLabel"
+            style="@style/SettingLabel" />
+
+        <SeekBar
+            android:id="@+id/keepSpeaking"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:contentDescription="@string/setting_slider" />
+
+        <Button
+            android:id="@+id/pin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pin" />
+
+        <Button
+            android:id="@+id/openDebug"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/debug" />
+    </LinearLayout>
+</ScrollView>

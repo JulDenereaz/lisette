@@ -1,0 +1,56 @@
+package app.lisette.ui
+
+import android.widget.SeekBar
+import android.widget.TextView
+import app.lisette.R
+import app.lisette.databinding.PanelSettingsBinding
+import app.lisette.language.Language
+import app.lisette.settings.Settings
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/** Connects the sliders and choices to the saved settings. Changes are saved at once. */
+class SettingsPanel(private val views: PanelSettingsBinding, private val settings: Settings) {
+
+    init {
+        val context = views.root.context
+        slider(views.rate, views.rateLabel, 0.5f, 1.5f, 0.05f, settings.speechRate, { settings.speechRate = it }) {
+            context.getString(R.string.setting_rate, (it * 100).roundToInt())
+        }
+        slider(
+            views.stillness, views.stillnessLabel, 0.5f, 3f, 0.25f, settings.stillnessMs / 1000f,
+            { settings.stillnessMs = (it * 1000).toLong() },
+        ) { context.getString(R.string.setting_stillness, String.format(Locale.FRENCH, "%.2f", it)) }
+        slider(
+            views.sensitivity, views.sensitivityLabel, 1f, 5f, 1f, settings.sensitivity.toFloat(),
+            { settings.sensitivity = it.roundToInt() },
+        ) { context.getString(R.string.setting_sensitivity, it.roundToInt()) }
+        slider(
+            views.keepSpeaking, views.keepSpeakingLabel, 0f, 8f, 1f, settings.keepSpeakingMs / 1000f,
+            { settings.keepSpeakingMs = (it * 1000).toLong() },
+        ) { context.getString(R.string.setting_keep_speaking, it.roundToInt()) }
+
+        views.languages.check(if (settings.defaultLanguage == Language.GERMAN) R.id.german else R.id.french)
+        views.languages.setOnCheckedChangeListener { _, id ->
+            settings.defaultLanguage = if (id == R.id.german) Language.GERMAN else Language.FRENCH
+        }
+    }
+
+    private fun slider(
+        bar: SeekBar, label: TextView, min: Float, max: Float, step: Float, initial: Float,
+        save: (Float) -> Unit, describe: (Float) -> String,
+    ) {
+        bar.max = ((max - min) / step).roundToInt()
+        bar.progress = ((initial - min) / step).roundToInt()
+        label.text = describe(min + bar.progress * step)
+        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                val value = min + progress * step
+                label.text = describe(value)
+                if (fromUser) save(value)
+            }
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+            override fun onStopTrackingTouch(bar: SeekBar) = Unit
+        })
+    }
+}

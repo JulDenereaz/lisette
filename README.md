@@ -1,0 +1,114 @@
+# Lisette
+
+A talking magnifier for someone with low vision. A phone sits in a stand about 15 cm above the
+page. Slide the stand over a text and hold it still: the app reads the window aloud, in French or
+German. No buttons, no internet.
+
+Built for a Huawei P30 Pro (Android 10). Runs on Android 8 and later.
+
+## Everyday use
+
+1. Slide the stand over the text and let go. After about a second it beeps and reads.
+2. Slide down gently, keeping two or three lines in common. The voice carries on without repeating.
+3. Lift the stand away, or keep moving for 3 seconds, and the voice stops.
+
+- The screen shows what is being said, in very large print. Touching it does nothing.
+- A text read less than 30 seconds ago is not read again.
+- The volume keys work as usual.
+
+**Settings:** hold one finger still on the screen for 3 seconds.
+
+## Build
+
+Needs JDK 17+ and the Android SDK (platform 36, build-tools 36.0.0). `local.properties` holds the
+SDK path (`sdk.dir=...`) and is specific to each machine.
+
+```sh
+export JAVA_HOME=~/.jdks/temurin-17
+./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Install
+
+1. Settings > About phone: tap *Build number* 7 times.
+2. Settings > System & updates > Developer options: enable *USB debugging*.
+3. Plug in the phone, choose *Transfer files*, accept the debugging prompt.
+4. `adb install -r app-debug.apk`
+
+WSL does not see USB devices by default. Use the Windows build of
+[platform-tools](https://developer.android.com/tools/releases/platform-tools) from PowerShell, or
+copy the APK to the phone and open it there. Updating with `-r` keeps the settings.
+
+## First setup
+
+### Voices
+
+The phone needs *offline* French (France) and German (Germany) voices. If one is missing, the app
+says so, and *Installer les voix* in the settings opens Google's download screen.
+
+This needs Wi-Fi once, with **airplane mode off**: otherwise the download cancels silently, even on
+Wi-Fi. Airplane mode can be turned back on afterwards. The phone's own language does not matter.
+
+### Window calibration
+
+Put the phone in the stand. Settings > *Régler la fenêtre*: drag the yellow corners onto the edges
+of the window, then *Enregistrer*. Only that area is read. Redo it if the phone moves in the stand.
+The default suits an 18 x 6 cm window seen from 15 cm.
+
+### Screen pinning
+
+Settings > *Épingler l'application*, then confirm. She can no longer leave the app by accident. To
+leave, use *Désépingler l'application* in the settings. Pinning ends when the phone restarts.
+
+### Other settings
+
+| Setting | Meaning |
+|---|---|
+| Vitesse de la voix | Speech rate; 100 % is the voice's normal speed |
+| Langue par défaut | Used until a longer text shows which language it is |
+| Immobilité avant lecture | How long the stand must rest before reading |
+| Sensibilité au mouvement | Lower it if nudges count as movement, raise it if slides go unnoticed |
+| La voix continue en glissant | How long the voice survives a slide |
+| Vue technique | Live state, motion scores, photographed area, recognised text, timings |
+
+In the technical view, *écart* is the difference from the resting position. It counts as movement
+above 45 (55 to 35 for sensitivity 1 to 5).
+
+## Tests
+
+`./gradlew testDebugUnitTest` runs the pure Kotlin tests. On a device:
+
+```sh
+./gradlew assembleDebug assembleDebugAndroidTest
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w app.lisette.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+## Code
+
+| Package | Role | Pure Kotlin |
+|---|---|---|
+| `camera` | Preview, motion frames, focused photo, crop | |
+| `motion` | Compares small grey frames | yes |
+| `ocr` | ML Kit text recognition | |
+| `text` | Row order, joining, sentences, overlap, pronunciation | yes |
+| `language` | French or German per paragraph | decision only |
+| `speech` | Offline voices, sentence queue | |
+| `reader` | State machine (pure), and `AutoReader`, which connects everything | in part |
+| `window` | Window geometry | yes |
+| `settings` | Saved settings | |
+| `ui` | The reader's screen, settings, technical view | |
+
+## Privacy
+
+- No INTERNET permission. ML Kit's usage-statistics uploader is removed from the manifest.
+- Photos and text stay in memory; nothing is saved or logged.
+- Screenshots of the reading screen are blocked, which also keeps letters out of the pictures
+  Android saves for the recent-apps list. They are possible in the settings and technical view.
+
+## Limits
+
+- OCR can misread. **Do not rely on it for medicine doses or payment amounts.**
+- Handwriting is not supported.
+- Text touching the edge of the window counts as cut off and is not read: slide a little.
