@@ -36,6 +36,35 @@
             android:visibility="gone"
             android:text="@string/install_voices" />
 
+        <TextView
+            style="@style/SettingLabel"
+            android:text="@string/setting_app_language" />
+
+        <RadioGroup
+            android:id="@+id/appLanguages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/appFrench"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/app_french" />
+
+            <RadioButton
+                android:id="@+id/appGerman"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/app_german" />
+
+            <RadioButton
+                android:id="@+id/appEnglish"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/app_english" />
+        </RadioGroup>
+
         <Button
             android:id="@+id/calibrate"
             android:layout_width="match_parent"

@@ -3,8 +3,10 @@ package app.lisette.ui
 import android.Manifest.permission.CAMERA
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -40,7 +42,6 @@ import app.lisette.speech.Speaker
 import app.lisette.speech.SpokenSentence
 import app.lisette.text.displayPart
 import app.lisette.window.WindowRect
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +73,12 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             if (!granted) show(Screen.SETTINGS)
         }
 
+    override fun attachBaseContext(base: Context) {
+        val config = Configuration(base.resources.configuration)
+        config.setLocale(Settings(base).appLanguage.locale)
+        super.attachBaseContext(base.createConfigurationContext(config))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         views = ActivityMainBinding.inflate(layoutInflater)
@@ -81,16 +88,22 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
         window = settings.window
         camera = CameraController(applicationContext)
         speaker = Speaker(applicationContext, onReady = ::showProblems, onProgress = ::showSpeech)
-        reader = AutoReader(applicationContext, lifecycleScope, camera, speaker, settings, listener = this)
+        reader = AutoReader(this, lifecycleScope, camera, speaker, settings, listener = this)
         setUpSystemBars()
         setUpButtons()
-        show(Screen.USER)
+        show(if (savedInstanceState?.getBoolean(KEY_IN_SETTINGS) == true) Screen.SETTINGS else Screen.USER)
         if (!hasCameraPermission() && savedInstanceState == null) requestCamera.launch(CAMERA)
     }
 
     override fun onStart() {
         super.onStart()
         updateReader()
+    }
+
+    // Changing the app's language restarts the screen: stay in the settings. Never after other restarts.
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_IN_SETTINGS, isChangingConfigurations && screen == Screen.SETTINGS)
     }
 
     // Runs after the permission dialog and after returning from system settings.
@@ -144,7 +157,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             }
         }
         with(views.settings) {
-            SettingsPanel(this, settings)
+            SettingsPanel(this, settings, onAppLanguageChanged = ::recreate)
             close.setOnClickListener { show(Screen.USER) }
             grantCamera.setOnClickListener { askForCamera() }
             installVoices.setOnClickListener { openVoiceInstaller() }
@@ -337,7 +350,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             cameraError != null -> cameraError
             speaker.state == Speaker.State.FAILED -> getString(R.string.no_engine)
             missing.isNotEmpty() ->
-                getString(R.string.voices_missing, missing.joinToString { it.locale.getDisplayLanguage(Locale.FRENCH) })
+                getString(R.string.voices_missing, missing.joinToString { it.locale.getDisplayLanguage(settings.appLanguage.locale) })
             else -> null
         }
         val noVoice = missing.isNotEmpty() || speaker.state == Speaker.State.FAILED
@@ -400,6 +413,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
 
     private companion object {
         const val THUMBNAIL_PX = 1000
+        const val KEY_IN_SETTINGS = "in_settings"
         val ORANGE = Color.rgb(255, 152, 0)
     }
 }

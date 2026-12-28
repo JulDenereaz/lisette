@@ -7,11 +7,14 @@ import app.lisette.databinding.PanelSettingsBinding
 import app.lisette.language.Language
 import app.lisette.marker.MarkerColour
 import app.lisette.settings.Settings
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Connects the sliders and choices to the saved settings. Changes are saved at once. */
-class SettingsPanel(private val views: PanelSettingsBinding, private val settings: Settings) {
+class SettingsPanel(
+    private val views: PanelSettingsBinding,
+    private val settings: Settings,
+    onAppLanguageChanged: () -> Unit,
+) {
 
     init {
         val context = views.root.context
@@ -21,7 +24,7 @@ class SettingsPanel(private val views: PanelSettingsBinding, private val setting
         slider(
             views.stillness, views.stillnessLabel, 0.5f, 3f, 0.25f, settings.stillnessMs / 1000f,
             { settings.stillnessMs = (it * 1000).toLong() },
-        ) { context.getString(R.string.setting_stillness, String.format(Locale.FRENCH, "%.2f", it)) }
+        ) { context.getString(R.string.setting_stillness, String.format(settings.appLanguage.locale, "%.2f", it)) }
         slider(
             views.sensitivity, views.sensitivityLabel, 1f, 5f, 1f, settings.sensitivity.toFloat(),
             { settings.sensitivity = it.roundToInt() },
@@ -43,6 +46,21 @@ class SettingsPanel(private val views: PanelSettingsBinding, private val setting
         )
         views.markers.check(markers.entries.first { it.value == settings.markerColour }.key)
         views.markers.setOnCheckedChangeListener { _, id -> settings.markerColour = markers[id] }
+
+        val appLanguages = mapOf(
+            R.id.appFrench to Language.FRENCH,
+            R.id.appGerman to Language.GERMAN,
+            R.id.appEnglish to Language.ENGLISH,
+        )
+        views.appLanguages.check(appLanguages.entries.first { it.value == settings.appLanguage }.key)
+        views.appLanguages.setOnCheckedChangeListener { _, id ->
+            val chosen = appLanguages[id]
+            // Android also calls this while restoring the screen.
+            if (chosen != null && chosen != settings.appLanguage) {
+                settings.appLanguage = chosen
+                onAppLanguageChanged()
+            }
+        }
 
         val languages = mapOf(
             R.id.french to Language.FRENCH,

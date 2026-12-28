@@ -4,6 +4,7 @@ import android.content.Context
 import android.hardware.camera2.CameraCharacteristics as C
 import android.hardware.camera2.CameraManager
 import android.os.Build
+import app.lisette.R
 import java.util.Locale
 
 /** Describes the back cameras this phone exposes, to check lens choice and closest focus. */
@@ -22,7 +23,7 @@ fun describeBackCameras(context: Context): String {
             val nearest =
                 if (dioptres > 0f) String.format(Locale.ROOT, "%.1f cm", 100f / dioptres) else "?"
             val pixels = c[C.SENSOR_INFO_PIXEL_ARRAY_SIZE]
-            "id $id : $focal mm (≈${equivalent ?: "?"} mm éq.), $pixels, mise au point min. $nearest"
+            context.getString(R.string.camera_line, id, focal, equivalent?.toString() ?: "?", pixels.toString(), nearest)
         }
     val device = "${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
     return (listOf(device) + cameras).joinToString("\n")

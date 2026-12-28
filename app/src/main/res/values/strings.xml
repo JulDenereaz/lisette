@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Lisette</string>
+    <string name="app_name" translatable="false">Lisette</string>
     <string name="no_text">Aucun texte trouvé</string>
     <string name="error">Erreur : %1$s</string>
     <string name="permission_needed">L’application a besoin de la caméra pour lire le texte.</string>
@@ -37,7 +37,7 @@
     <string name="setting_stillness">Immobilité avant lecture : %1$s s</string>
     <string name="setting_sensitivity">Sensibilité au mouvement : %1$d sur 5</string>
     <string name="setting_keep_speaking">La voix continue en glissant : %1$d s</string>
-    <string name="setting_language">Langue par défaut</string>
+    <string name="setting_language">Langue de lecture par défaut</string>
     <string name="french">Français</string>
     <string name="german">Allemand</string>
     <string name="english">Anglais</string>
@@ -67,4 +67,9 @@
     <string name="test_english">Essayer la voix anglaise</string>
     <string name="sample_english" translatable="false">Hello! This is how it sounds when I read a text aloud.</string>
     <string name="english_missing">Facultatif : pour lire l’anglais, touchez « Installer les voix » et téléchargez « anglais (Royaume-Uni) ». Il faut le Wi-Fi, sans mode avion.</string>
+    <string name="setting_app_language">Langue de l’application</string>
+    <string name="app_french" translatable="false">Français</string>
+    <string name="app_german" translatable="false">Deutsch</string>
+    <string name="app_english" translatable="false">English</string>
+    <string name="camera_line">id %1$s : %2$s mm (≈%3$s mm éq.), %4$s, mise au point min. %5$s</string>
 </resources>

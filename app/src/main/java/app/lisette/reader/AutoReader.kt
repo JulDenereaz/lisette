@@ -244,7 +244,7 @@ class AutoReader(
         if (now - lastProblemAt < PROBLEM_INTERVAL_MS) return emptyList()
         lastProblemAt = now
         val message = context.getString(if (focused) R.string.say_no_text else R.string.say_blurry)
-        return listOf(SpokenSentence(message, Language.FRENCH))
+        return listOf(SpokenSentence(message, settings.appLanguage))
     }
 
     private companion object {

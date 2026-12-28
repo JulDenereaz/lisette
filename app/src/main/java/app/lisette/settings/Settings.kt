@@ -1,6 +1,7 @@
 package app.lisette.settings
 
 import android.content.Context
+import android.content.res.Resources
 import app.lisette.language.Language
 import app.lisette.marker.MarkerColour
 import app.lisette.reader.DEFAULT_SENSITIVITY
@@ -42,6 +43,15 @@ class Settings(context: Context, name: String = "settings") {
     var lampWhenDark: Boolean
         get() = prefs.getBoolean("lamp_when_dark", true)
         set(value) = prefs.edit().putBoolean("lamp_when_dark", value).apply()
+
+    /** Language of the screens and spoken messages. At first the phone's, if available. */
+    var appLanguage: Language
+        get() = fromCode(prefs.getString("app_language", null))
+            ?: fromCode(Resources.getSystem().configuration.locales[0].language)
+            ?: Language.ENGLISH
+        set(value) = prefs.edit().putString("app_language", value.code).apply()
+
+    private fun fromCode(code: String?) = Language.entries.find { it.code == code }
 
     /** Null when no marker is used. */
     var markerColour: MarkerColour?

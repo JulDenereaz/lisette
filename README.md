@@ -81,12 +81,18 @@ close to skin, so fingers on the L can hide it. Hold the L by the right end of i
 
 The technical view shows live whether the L is seen, and draws it in cyan over the camera picture.
 
+### App language
+
+The screens and spoken messages exist in French, German and English: see the top of the settings. At
+first the app follows the phone, or uses English. This README uses the French names. The language of
+the text being read is detected separately.
+
 ### Other settings
 
 | Setting | Meaning |
 |---|---|
 | Vitesse de la voix | Speech rate; 100 % is the voice's normal speed |
-| Langue par défaut | Used until a longer text shows which language it is |
+| Langue de lecture par défaut | Used until a longer text shows which language it is |
 | Immobilité avant lecture | How long the stand must rest before reading |
 | Sensibilité au mouvement | Lower it if nudges count as movement, raise it if slides go unnoticed |
 | La voix continue en glissant | How long the voice survives a slide |
