@@ -25,6 +25,8 @@ import app.lisette.text.ReadingSession
 import app.lisette.text.TextRow
 import app.lisette.text.findOverlap
 import app.lisette.text.layOutRows
+import app.lisette.text.readsMoreThan
+import app.lisette.window.WindowRect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -134,10 +136,12 @@ class AutoReader(
     private suspend fun captureAndRead() {
         try {
             val start = SystemClock.elapsedRealtime()
-            val photo = camera.takePhoto(settings.lampWhenDark, onShutter = ::beep).crop(settings.window)
+            val window = settings.window
+            val whole = camera.takePhoto(settings.lampWhenDark, onShutter = ::beep)
+            val photo = whole.crop(window)
             val captured = SystemClock.elapsedRealtime()
             val (result, marker) = coroutineScope {
-                val marker = async(Dispatchers.Default) { findMarker(photo) }
+                val marker = async(Dispatchers.Default) { findMarker(whole, window) }
                 recognizer.recognize(photo.bitmap, photo.rotationDegrees) to marker.await()
             }
             val done = SystemClock.elapsedRealtime()
@@ -176,12 +180,14 @@ class AutoReader(
             paragraph.context to language
         }
 
-    private fun findMarker(photo: Photo): Marker? {
+    /** Searches the [whole] photo, as the L may stick out of the [window], but answers relative to that. */
+    private fun findMarker(whole: Photo, window: WindowRect): Marker? {
         val colour = settings.markerColour ?: return null
-        val small = photo.thumbnail(MARKER_SEARCH_PX)
+        val small = whole.thumbnail(MARKER_SEARCH_PX)
         val pixels = IntArray(small.width * small.height)
         small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
         return findMarker(PixelImage(small.width, small.height, pixels), colour)
+            ?.inside(window, small.width.toFloat() / small.height)
     }
 
     /** Keeps talking if the window still shows text of the current reading, else starts afresh. */
@@ -197,11 +203,15 @@ class AutoReader(
         }
 
         val markerMoved = marker != null && marker.hasMovedFrom(lastMarker)
+        val markerAppeared = marker != null && lastMarker == null
         lastMarker = marker
 
         val current = session
         val overlap = if (current == null) emptySet() else findOverlap(texts, current.rows)
-        if (current != null && overlap.isNotEmpty()) {
+        // Laying the L on a page that is already being read limits the reading to what it encloses.
+        val tooMuch = current != null && markerMoved &&
+            readsMoreThan(texts, current.rows, anywhere = markerAppeared)
+        if (current != null && overlap.isNotEmpty() && !tooMuch) {
             val plan = ReadingPlan(rows, overlap)
             current.add(plan)
             speaker.append(sentences(plan))

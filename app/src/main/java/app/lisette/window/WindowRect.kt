@@ -59,6 +59,9 @@ data class WindowRect(val left: Float, val top: Float, val right: Float, val bot
         private const val MIN_SIZE = 0.1f
         private const val EPSILON = 1e-4f
 
+        /** The whole image. */
+        val FULL = WindowRect(0f, 0f, 1f, 1f)
+
         // Planned stand: 18 x 6 cm window, seen in a 19.7 x 14.8 cm field from 15 cm above.
         val DEFAULT = centred(widthFraction = 18f / 19.7f, heightFraction = 6f / 14.8f)
 

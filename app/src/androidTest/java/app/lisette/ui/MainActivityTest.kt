@@ -2,12 +2,14 @@ package app.lisette.ui
 
 import android.Manifest
 import android.view.View
+import android.widget.TextView
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.lisette.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -32,6 +34,7 @@ class MainActivityTest {
             scenario.onActivity { it.findViewById<UserScreen>(R.id.user).onHold() }
             check(user = false)
             click(R.id.openDebug)
+            scenario.onActivity { assertTrue(it.findViewById<TextView>(R.id.marker).text.isNotEmpty()) }
             click(R.id.back)
             click(R.id.calibrate)
             click(R.id.cancel)

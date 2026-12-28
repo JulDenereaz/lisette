@@ -35,6 +35,16 @@ fun findOverlap(rows: List<String>, known: List<String>): Set<Int> {
     return above + pairs.map { it.first }
 }
 
+/**
+ * Whether [reading] holds text after the rows now [pointed] at, or with [anywhere] also before
+ * them, so that it would say more than was asked for.
+ */
+fun readsMoreThan(pointed: List<String>, reading: List<String>, anywhere: Boolean): Boolean {
+    val wanted = findOverlap(reading, pointed)
+    if (wanted.isEmpty()) return true
+    return wanted.max() < reading.lastIndex || anywhere && wanted.min() > 0
+}
+
 /** Best local alignment (Smith-Waterman) of rows, as pairs of indexes in both lists. */
 private fun align(new: List<String>, old: List<String>): List<Pair<Int, Int>> {
     val score = Array(new.size + 1) { IntArray(old.size + 1) }

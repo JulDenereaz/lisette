@@ -31,6 +31,7 @@ import androidx.camera.lifecycle.awaitInstance
 import androidx.camera.view.PreviewView
 import androidx.concurrent.futures.await
 import androidx.lifecycle.LifecycleOwner
+import app.lisette.marker.PixelImage
 import app.lisette.motion.sampleGrid
 import app.lisette.window.WindowRect
 import java.util.concurrent.Executors
@@ -79,6 +80,10 @@ class CameraController(private val context: Context) : AutoCloseable {
     private var lastFrameAt = 0L
     private var camera: Camera? = null
     private var imageCapture: ImageCapture? = null
+
+    /** While set, gets a small colour copy of the whole image about three times a second, on the main thread. */
+    @Volatile var onPicture: ((PixelImage) -> Unit)? = null
+    private var lastPictureAt = 0L
 
     /** Light on the page, last measured while the lamp was off. */
     @Volatile private var lux: Float? = null
@@ -171,6 +176,14 @@ class CameraController(private val context: Context) : AutoCloseable {
                 // Plane 0 of YUV_420_888 is brightness, one byte per pixel.
                 val cells = sampleGrid(it.planes[0].buffer, it.planes[0].rowStride, area)
                 main.post { onFrame(cells) }
+                if (onPicture != null && now - lastPictureAt >= PICTURE_INTERVAL_MS) {
+                    lastPictureAt = now
+                    val (y, u, v) = it.planes.map { p -> Plane(p.buffer, p.rowStride, p.pixelStride) }
+                    val picture = sampleColour(
+                        y, u, v, it.width, it.height, it.imageInfo.rotationDegrees, WindowRect.FULL, PICTURE_WIDTH,
+                    )
+                    main.post { onPicture?.invoke(picture) }
+                }
             }
         }
 
@@ -268,6 +281,8 @@ class CameraController(private val context: Context) : AutoCloseable {
         val PHOTO_SIZE = Size(4000, 3000)
         val ANALYSIS_SIZE = Size(640, 480)
         const val FRAME_INTERVAL_MS = 80L
+        const val PICTURE_INTERVAL_MS = 300L
+        const val PICTURE_WIDTH = 400
         const val FOCUS_TIMEOUT_MS = 3_000L
         const val LAMP_SETTLE_MS = 500L
         const val LAMP_RECOVERY_MS = 800L

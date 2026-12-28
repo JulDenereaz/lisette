@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import app.lisette.marker.Marker
 import app.lisette.window.Corner
 import app.lisette.window.WindowRect
 import app.lisette.window.fitCentre
@@ -19,6 +20,10 @@ class WindowOverlay(context: Context, attrs: AttributeSet? = null) : View(contex
         set(value) { field = value; invalidate() }
     var editing = false
         set(value) { field = value; dragged = null; invalidate() }
+
+    /** The L to draw inside the window, or null. */
+    var marker: Marker? = null
+        set(value) { field = value; invalidate() }
 
     /** Width / height of the upright camera image; null until the camera runs. */
     var imageAspect: Float? = null
@@ -32,6 +37,8 @@ class WindowOverlay(context: Context, attrs: AttributeSet? = null) : View(contex
         strokeWidth = 2 * density
     }
     private val handle = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.YELLOW }
+
+    private val markerPaint = MarkerPaint(5 * density)
 
     private var dragged: Corner? = null
 
@@ -52,6 +59,7 @@ class WindowOverlay(context: Context, attrs: AttributeSet? = null) : View(contex
         canvas.drawRect(image.left, top, left, bottom, shade)
         canvas.drawRect(right, top, imageRight, bottom, shade)
         canvas.drawRect(left, top, right, bottom, border)
+        marker?.let { markerPaint.draw(canvas, it, left, top, right - left) }
         if (editing) {
             for (corner in Corner.entries) {
                 canvas.drawCircle(

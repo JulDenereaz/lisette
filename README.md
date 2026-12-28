@@ -77,6 +77,8 @@ height of the vertical arm decides how much. Without the L in view, the whole wi
 Choose its colour under *Repère en L*. Red is the least reliable: it is common in print and
 close to skin, so fingers on the L can hide it. Hold the L by the right end of its horizontal arm. Moving the L back to a text reads it again at once, without the 30-second wait.
 
+The technical view shows live whether the L is seen, and draws it in cyan over the camera picture.
+
 ### Other settings
 
 | Setting | Meaning |

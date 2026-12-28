@@ -2,6 +2,7 @@ package app.lisette.marker
 
 import app.lisette.ocr.OcrLine
 import app.lisette.ocr.OcrPoint
+import app.lisette.window.WindowRect
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -69,6 +70,61 @@ class MarkerTest {
         }
     }
 
+    @Test fun outlineFollowsTheArms() {
+        // The arms' centre lines, in the L's own axes, turned with it around its outer corner.
+        val a = Math.toRadians(8.0)
+        val expected = listOf(7.0 to -70.0, 7.0 to -7.0, 200.0 to -7.0).map { (x, y) ->
+            60 + x * Math.cos(a) - y * Math.sin(a) to 110 + x * Math.sin(a) + y * Math.cos(a)
+        }
+        val outline = findMarker(l(degrees = 8.0), MarkerColour.GREEN)!!.outline
+        expected.zip(outline).forEach { (e, o) ->
+            assertEquals(e.first, o.first * width.toDouble(), 4.0)
+            assertEquals(e.second, o.second * width.toDouble(), 4.0)
+        }
+    }
+
+    /** As measured on a real page: dark blue L, bluish paper and cloth to the left, glare to the right. */
+    @Test fun findsADarkMarkerInTintedSurroundings() {
+        val marker = findMarker(
+            picture { x, y ->
+                when {
+                    x in 60f..74f && y in 40f..110f || x in 60f..260f && y in 96f..110f -> 0xFF0D173D.toInt()
+                    x in 260f..300f && y in 96f..110f -> 0xFF9B8EB6.toInt()
+                    x < 130 -> 0xFF5A80A0.toInt()
+                    else -> null
+                }
+            },
+            MarkerColour.BLUE,
+        )!!
+        assertEquals(67f / width, marker.left, 0.02f)
+        assertEquals(103f / width, marker.bottom, 0.02f)
+    }
+
+    @Test fun findsAVeryDarkMarker() = assertNotNull(findMarker(l(0xFF080E25.toInt()), MarkerColour.BLUE))
+
+    @Test fun doesNotTakeInkForAMarker() {
+        for (ink in listOf(0xFF141418.toInt(), 0xFF202430.toInt())) for (colour in MarkerColour.entries) {
+            assertNull(findMarker(l(ink), colour))
+        }
+    }
+
+    @Test fun convertsToTheWindow() {
+        val aspect = width.toFloat() / height
+        val window = WindowRect(0.25f, 0.2f, 0.75f, 0.9f)
+        val whole = findMarker(l(degrees = 6.0), MarkerColour.GREEN)!!
+        whole.outline.zip(whole.inside(window, aspect).outline).forEach { (w, i) ->
+            assertEquals((w.first - 0.25f) / 0.5f, i.first, 1e-3f)
+            assertEquals((w.second - 0.2f / aspect) / 0.5f, i.second, 1e-3f)
+        }
+    }
+
+    @Test fun tellsColourWithoutShapeFromNothing() {
+        val block = picture { x, y -> if (x in 50f..250f && y in 30f..90f) green else null }
+        assertTrue(lookForMarker(block, MarkerColour.GREEN).colourSeen)
+        assertNull(lookForMarker(block, MarkerColour.GREEN).marker)
+        assertFalse(lookForMarker(picture { _, _ -> null }, MarkerColour.GREEN).colourSeen)
+    }
+
     @Test fun acceptsEachColourAndOnlyThat() {
         assertNotNull(findMarker(l(red), MarkerColour.RED))
         assertNotNull(findMarker(l(0xFFC8328C.toInt()), MarkerColour.MAGENTA))
@@ -119,7 +175,7 @@ class MarkerTest {
     }
 
     @Test fun shortArmMeansTheLineAboveIt() {
-        val marker = Marker(angle = 0.0, left = 0.17f, top = 0.24f, bottom = 0.26f)
+        val marker = Marker(angle = 0.0, left = 0.17f, top = 0.24f, right = 0.65f, bottom = 0.26f)
         assertEquals(listOf("juste au-dessus"), marker.texts(line("plus haut", 80, 60), line("juste au-dessus", 80, 84)))
     }
 

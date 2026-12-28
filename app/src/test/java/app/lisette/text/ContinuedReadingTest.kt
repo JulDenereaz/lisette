@@ -4,6 +4,8 @@ import app.lisette.text.RowStart.CONTINUES
 import app.lisette.text.RowStart.NEW_LINE
 import app.lisette.text.RowStart.NEW_PARAGRAPH
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The plan and the memory working together, as when the stand slides over a page. */
@@ -69,6 +71,17 @@ class ContinuedReadingTest {
         val session = ReadingSession()
         slideThrough(session, page.subList(3, 6), page.subList(1, 5))
         assertEquals(page.subList(1, 6), session.rows)
+    }
+
+    @Test fun noticesWhenMoreIsBeingReadThanPointedAt() {
+        // The marker is laid down while the whole page is being read.
+        assertTrue(readsMoreThan(page.subList(0, 4), page, anywhere = true))
+        assertTrue(readsMoreThan(page.subList(4, 8), page, anywhere = true))
+        assertFalse(readsMoreThan(page, page, anywhere = true))
+        // Sliding down with the marker: rows that left at the top may still be said.
+        assertFalse(readsMoreThan(page.subList(2, 7), page.subList(0, 5), anywhere = false))
+        // The marker moves up: the rows now below it may not.
+        assertTrue(readsMoreThan(page.subList(0, 3), page.subList(0, 5), anywhere = false))
     }
 
     @Test fun anotherTextDoesNotOverlap() =

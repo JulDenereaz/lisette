@@ -15,6 +15,14 @@
             android:text="@string/back" />
 
         <TextView
+            android:id="@+id/marker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/motion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

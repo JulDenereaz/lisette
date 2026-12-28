@@ -5,6 +5,9 @@ import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
@@ -26,6 +29,8 @@ import app.lisette.camera.CameraController
 import app.lisette.camera.describeBackCameras
 import app.lisette.databinding.ActivityMainBinding
 import app.lisette.language.Language
+import app.lisette.marker.PixelImage
+import app.lisette.marker.lookForMarker
 import app.lisette.motion.Motion
 import app.lisette.reader.AutoReader
 import app.lisette.reader.Reading
@@ -38,7 +43,10 @@ import app.lisette.window.WindowRect
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Shows the reader's screen and, behind a 3-second press, the settings. */
 class MainActivity : ComponentActivity(), AutoReader.Listener {
@@ -51,6 +59,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
     private lateinit var reader: AutoReader
 
     private var screen = Screen.USER
+    private var markerSearch: Job? = null
 
     // Copy of the saved window for the camera thread.
     @Volatile private var window = WindowRect.DEFAULT
@@ -168,6 +177,13 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
         views.debug.root.isVisible = next == Screen.DEBUG
         views.overlay.editing = next == Screen.CALIBRATION
         views.overlay.window = settings.window
+        views.overlay.marker = null
+        camera.onPicture = if (next == Screen.DEBUG) ::watchMarker else null
+        if (settings.markerColour == null) {
+            showMarkerState(R.string.marker_live_off, Color.LTGRAY)
+        } else {
+            showMarkerState(R.string.marker_live_searching, Color.LTGRAY)
+        }
         // Android saves a picture of each app for the recent-apps list. Not of private letters.
         if (next == Screen.USER) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -248,7 +264,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
     override fun onReading(reading: Reading) {
         if (screen != Screen.DEBUG) return
         val photo = reading.photo
-        views.debug.crop.setImageBitmap(photo.thumbnail(THUMBNAIL_PX))
+        views.debug.crop.setImageBitmap(thumbnail(reading))
         views.debug.status.text = getString(
             R.string.result_stats,
             photo.bitmap.width,
@@ -272,6 +288,36 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
         val read = reading.paragraphs.map { "[${it.language.code}] ${it.text}" }
         views.debug.result.text = (light + marker + skipped + read.ifEmpty { listOf(getString(R.string.no_text)) })
             .joinToString("\n\n")
+    }
+
+    /** The photographed area, with the L drawn where it was found. */
+    private fun thumbnail(reading: Reading): Bitmap {
+        val small = reading.photo.thumbnail(THUMBNAIL_PX)
+        val marker = reading.marker ?: return small
+        return small.copy(Bitmap.Config.ARGB_8888, true).also {
+            MarkerPaint(it.width / 100f).draw(Canvas(it), marker, 0f, 0f, it.width.toFloat())
+        }
+    }
+
+    /** Live check in the technical view; reading itself looks for the marker in the photo. */
+    private fun watchMarker(picture: PixelImage) {
+        if (markerSearch?.isActive == true) return
+        val colour = settings.markerColour ?: return
+        markerSearch = lifecycleScope.launch {
+            val search = withContext(Dispatchers.Default) { lookForMarker(picture, colour) }
+            if (screen != Screen.DEBUG) return@launch
+            views.overlay.marker = search.marker?.inside(window, picture.width.toFloat() / picture.height)
+            when {
+                search.marker != null -> showMarkerState(R.string.marker_live_found, Color.GREEN)
+                search.colourSeen -> showMarkerState(R.string.marker_live_shape, ORANGE)
+                else -> showMarkerState(R.string.marker_live_missing, ORANGE)
+            }
+        }
+    }
+
+    private fun showMarkerState(text: Int, colour: Int) {
+        views.debug.marker.setText(text)
+        views.debug.marker.setTextColor(colour)
     }
 
     override fun onCaptureFailed(error: Exception) {
@@ -347,5 +393,6 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
 
     private companion object {
         const val THUMBNAIL_PX = 1000
+        val ORANGE = Color.rgb(255, 152, 0)
     }
 }
