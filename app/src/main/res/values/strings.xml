@@ -25,7 +25,7 @@
     <string name="state_done">TERMINÉ</string>
     <string name="say_no_text">Je ne vois pas de texte.</string>
     <string name="say_blurry">L’image est floue.</string>
-    <string name="idle">Posez l’appareil sur un texte</string>
+    <string name="idle">Placez du texte sous l’appareil</string>
     <string name="starting">Démarrage…</string>
     <string name="voices_missing">Voix manquante : %1$s</string>
     <string name="voices_help">Touchez « Installer les voix », puis téléchargez « français (France) » et « allemand (Allemagne) ». Il faut le Wi-Fi, et le mode avion doit être désactivé.</string>
