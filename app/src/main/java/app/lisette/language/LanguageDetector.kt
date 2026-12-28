@@ -4,7 +4,7 @@ import com.google.mlkit.nl.languageid.LanguageIdentification
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** French/German detection using the model bundled in the APK. */
+/** Language detection using the model bundled in the APK. */
 class LanguageDetector : AutoCloseable {
     private val client = LanguageIdentification.getClient()
 

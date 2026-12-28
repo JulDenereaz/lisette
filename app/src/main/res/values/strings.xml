@@ -40,6 +40,7 @@
     <string name="setting_language">Langue par défaut</string>
     <string name="french">Français</string>
     <string name="german">Allemand</string>
+    <string name="english">Anglais</string>
     <string name="test_french">Essayer la voix française</string>
     <string name="test_german">Essayer la voix allemande</string>
     <string name="sample_french" translatable="false">Bonjour ! Voici un exemple de lecture à voix haute.</string>
@@ -63,4 +64,7 @@
     <string name="marker_live_missing">✗ Repère non vu : couleur absente</string>
     <string name="marker_live_searching">Repère : recherche…</string>
     <string name="marker_live_off">Repère désactivé : choisissez sa couleur dans les réglages</string>
+    <string name="test_english">Essayer la voix anglaise</string>
+    <string name="sample_english" translatable="false">Hello! This is how it sounds when I read a text aloud.</string>
+    <string name="english_missing">Facultatif : pour lire l’anglais, touchez « Installer les voix » et téléchargez « anglais (Royaume-Uni) ». Il faut le Wi-Fi, sans mode avion.</string>
 </resources>

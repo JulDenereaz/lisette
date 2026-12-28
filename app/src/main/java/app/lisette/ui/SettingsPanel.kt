@@ -44,9 +44,14 @@ class SettingsPanel(private val views: PanelSettingsBinding, private val setting
         views.markers.check(markers.entries.first { it.value == settings.markerColour }.key)
         views.markers.setOnCheckedChangeListener { _, id -> settings.markerColour = markers[id] }
 
-        views.languages.check(if (settings.defaultLanguage == Language.GERMAN) R.id.german else R.id.french)
+        val languages = mapOf(
+            R.id.french to Language.FRENCH,
+            R.id.german to Language.GERMAN,
+            R.id.english to Language.ENGLISH,
+        )
+        views.languages.check(languages.entries.first { it.value == settings.defaultLanguage }.key)
         views.languages.setOnCheckedChangeListener { _, id ->
-            settings.defaultLanguage = if (id == R.id.german) Language.GERMAN else Language.FRENCH
+            languages[id]?.let { settings.defaultLanguage = it }
         }
     }
 

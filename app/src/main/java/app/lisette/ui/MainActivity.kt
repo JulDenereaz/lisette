@@ -151,6 +151,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             calibrate.setOnClickListener { show(Screen.CALIBRATION) }
             testFrench.setOnClickListener { testVoice(R.string.sample_french, Language.FRENCH) }
             testGerman.setOnClickListener { testVoice(R.string.sample_german, Language.GERMAN) }
+            testEnglish.setOnClickListener { testVoice(R.string.sample_english, Language.ENGLISH) }
             pin.setOnClickListener { togglePin() }
             openDebug.setOnClickListener { show(Screen.DEBUG) }
         }
@@ -329,7 +330,8 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
     /** Puts anything that needs a helper in the settings and, while silent, on the user's screen. */
     private fun showProblems() {
         val noCamera = !hasCameraPermission()
-        val missing = if (speaker.state == Speaker.State.READY) speaker.missingLanguages() else emptyList()
+        val (missing, missingOptional) =
+            (if (speaker.state == Speaker.State.READY) speaker.missingLanguages() else emptyList()).partition { it.required }
         val problem = when {
             noCamera -> getString(R.string.permission_needed)
             cameraError != null -> cameraError
@@ -340,10 +342,15 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
         }
         val noVoice = missing.isNotEmpty() || speaker.state == Speaker.State.FAILED
         with(views.settings) {
-            this.problem.isVisible = problem != null
-            this.problem.text = listOfNotNull(problem, getString(R.string.voices_help).takeIf { noVoice }).joinToString("\n")
+            val notes = listOfNotNull(
+                problem,
+                getString(R.string.voices_help).takeIf { noVoice },
+                getString(R.string.english_missing).takeIf { missingOptional.isNotEmpty() },
+            )
+            this.problem.isVisible = notes.isNotEmpty()
+            this.problem.text = notes.joinToString("\n")
             grantCamera.isVisible = noCamera
-            installVoices.isVisible = noVoice
+            installVoices.isVisible = noVoice || missingOptional.isNotEmpty()
             calibrate.isEnabled = cameraReady
             pin.setText(if (isPinned()) R.string.unpin else R.string.pin)
         }

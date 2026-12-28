@@ -64,6 +64,12 @@
             android:layout_height="wrap_content"
             android:text="@string/test_german" />
 
+        <Button
+            android:id="@+id/testEnglish"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/test_english" />
+
         <TextView
             style="@style/SettingLabel"
             android:text="@string/setting_language" />
@@ -72,21 +78,25 @@
             android:id="@+id/languages"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <RadioButton
                 android:id="@+id/french"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_weight="1"
                 android:text="@string/french" />
 
             <RadioButton
                 android:id="@+id/german"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_weight="1"
                 android:text="@string/german" />
+
+            <RadioButton
+                android:id="@+id/english"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/english" />
         </RadioGroup>
 
         <CheckBox

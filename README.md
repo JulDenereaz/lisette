@@ -1,8 +1,8 @@
 # Lisette
 
 A talking magnifier for someone with low vision. A phone sits in a stand about 15 cm above the
-page. Slide the stand over a text and hold it still: the app reads the window aloud, in French or
-German. No buttons, no internet.
+page. Slide the stand over a text and hold it still: the app reads the window aloud, in French,
+German or English. No buttons, no internet.
 
 Built for a Huawei P30 Pro (Android 10). Runs on Android 8 and later.
 
@@ -52,7 +52,9 @@ copy the APK to the phone and open it there. Updating with `-r` keeps the settin
 ### Voices
 
 The phone needs *offline* French (France) and German (Germany) voices. If one is missing, the app
-says so, and *Installer les voix* in the settings opens Google's download screen.
+says so, and *Installer les voix* in the settings opens Google's download screen. An English voice (any
+country) is optional: only the settings mention it when it is missing, and English text is then
+read with the French voice.
 
 This needs Wi-Fi once, with **airplane mode off**: otherwise the download cancels silently, even on
 Wi-Fi. Airplane mode can be turned back on afterwards. The phone's own language does not matter.
@@ -113,7 +115,7 @@ adb shell am instrument -w app.lisette.test/androidx.test.runner.AndroidJUnitRun
 | `motion` | Compares small grey frames | yes |
 | `ocr` | ML Kit text recognition | |
 | `text` | Row order, joining, sentences, overlap, pronunciation | yes |
-| `language` | French or German per paragraph | decision only |
+| `language` | French, German or English per paragraph | decision only |
 | `speech` | Offline voices, sentence queue | |
 | `reader` | State machine (pure), and `AutoReader`, which connects everything | in part |
 | `marker` | Finds the L and the lines inside it | yes |

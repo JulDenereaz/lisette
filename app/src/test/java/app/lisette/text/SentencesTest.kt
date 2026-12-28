@@ -17,6 +17,9 @@ class SentencesTest {
     @Test fun keepsGermanAbbreviationsAndDates() =
         check("Am 3. Januar kommt z. B. Hans, z.B. Eva. Schön.", "Am 3. Januar kommt z. B. Hans, z.B. Eva.", "Schön.")
 
+    @Test fun keepsEnglishTitles() =
+        check("Mr. Smith met Mrs. Jones. They left.", "Mr. Smith met Mrs. Jones.", "They left.")
+
     @Test fun splitsAfterYear() = check("Né en 1998. Il vit ici.", "Né en 1998.", "Il vit ici.")
 
     @Test fun keepsDecimalsAndLowercaseContinuation() =

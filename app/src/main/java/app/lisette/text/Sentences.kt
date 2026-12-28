@@ -63,6 +63,7 @@ private val BOUNDARY = Regex("""([.!?…]+)(?: ?[»”"’)\]])? (?=[\p{Lu}\d«�
 private val ABBREVIATIONS = setOf(
     "mm", "mme", "mlle", "dr", "me", "st", "ste", "av", "bd", "no", "art", "chap", "fig", "vol", "env", "tél",
     "hr", "fr", "prof", "nr", "str", "bzw", "ca", "evtl", "ggf", "inkl", "vgl", "tel", "abs",
+    "mr", "mrs", "ms", "jr", "sr", "vs", "approx", "dept",
 )
 
 // Far below Android's 4000-character limit per utterance, so stopping and display stay fine-grained.
