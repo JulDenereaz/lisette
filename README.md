@@ -112,3 +112,8 @@ adb shell am instrument -w app.lisette.test/androidx.test.runner.AndroidJUnitRun
 - OCR can misread. **Do not rely on it for medicine doses or payment amounts.**
 - Handwriting is not supported.
 - Text touching the edge of the window counts as cut off and is not read: slide a little.
+
+## Licence
+
+[MIT](LICENSE). The app also bundles Google's ML Kit, which has
+[its own terms](https://developers.google.com/ml-kit/terms).
