@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Release signing key, kept outside the repository. Without it, release builds are unsigned.
+val signingDir = File(System.getProperty("user.home"), ".config/lisette-signing")
+
 android {
     namespace = "app.lisette"
     compileSdk = 36
@@ -13,6 +16,23 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    if (File(signingDir, "lisette.p12").exists()) {
+        signingConfigs.create("release") {
+            storeFile = File(signingDir, "lisette.p12")
+            storePassword = File(signingDir, "password.txt").readText().trim()
+            keyAlias = "lisette"
+            keyPassword = storePassword
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("release")
+            // Phones only; the x86 libraries for emulators would double the native code.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        }
     }
 
     buildFeatures { viewBinding = true }

@@ -18,6 +18,11 @@ Built for a Huawei P30 Pro (Android 10). Runs on Android 8 and later.
 
 **Settings:** hold one finger still on the screen for 3 seconds.
 
+## Download
+
+Get the APK from the [latest release](https://github.com/JulDenereaz/lisette/releases/latest), open
+it on the phone and allow the installation. Then follow [First setup](#first-setup).
+
 ## Build
 
 Needs JDK 17+ and the Android SDK (platform 36, build-tools 36.0.0). `local.properties` holds the
@@ -28,7 +33,10 @@ export JAVA_HOME=~/.jdks/temurin-17
 ./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Install
+For a signed release, put `lisette.p12` and `password.txt` in `~/.config/lisette-signing` and run
+`./gradlew assembleRelease`. A debug build and a release cannot replace each other: uninstall first.
+
+## Install from a computer
 
 1. Settings > About phone: tap *Build number* 7 times.
 2. Settings > System & updates > Developer options: enable *USB debugging*.
