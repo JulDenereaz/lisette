@@ -261,13 +261,17 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             reading.ocrMs,
         )
         val skipped = if (reading.skippedRows > 0) listOf(getString(R.string.already_read, reading.skippedRows)) else emptyList()
+        val light = photo.lux?.let {
+            listOf(getString(if (photo.lampUsed) R.string.light_lamp else R.string.light_no_lamp, it.roundToInt()))
+        }.orEmpty()
         val marker = when {
             settings.markerColour == null -> emptyList()
             reading.marker == null -> listOf(getString(R.string.marker_missing))
             else -> listOf(getString(R.string.marker_found, Math.toDegrees(reading.marker.angle).roundToInt()))
         }
         val read = reading.paragraphs.map { "[${it.language.code}] ${it.text}" }
-        views.debug.result.text = (marker + skipped + read).joinToString("\n\n").ifEmpty { getString(R.string.no_text) }
+        views.debug.result.text = (light + marker + skipped + read.ifEmpty { listOf(getString(R.string.no_text)) })
+            .joinToString("\n\n")
     }
 
     override fun onCaptureFailed(error: Exception) {

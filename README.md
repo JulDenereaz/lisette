@@ -86,6 +86,7 @@ close to skin, so fingers on the L can hide it. Hold the L by the right end of i
 | Immobilité avant lecture | How long the stand must rest before reading |
 | Sensibilité au mouvement | Lower it if nudges count as movement, raise it if slides go unnoticed |
 | La voix continue en glissant | How long the voice survives a slide |
+| Allumer la lampe… | Lights the phone's lamp during the photo when the page has less than about 40 lux |
 | Vue technique | Live state, motion scores, photographed area, recognised text, timings |
 
 In the technical view, *écart* is the difference from the resting position. It counts as movement

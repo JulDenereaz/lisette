@@ -39,6 +39,10 @@ class Settings(context: Context, name: String = "settings") {
         get() = prefs.getFloat("speech_rate", Speaker.DEFAULT_RATE)
         set(value) = prefs.edit().putFloat("speech_rate", value).apply()
 
+    var lampWhenDark: Boolean
+        get() = prefs.getBoolean("lamp_when_dark", true)
+        set(value) = prefs.edit().putBoolean("lamp_when_dark", value).apply()
+
     /** Null when no marker is used. */
     var markerColour: MarkerColour?
         get() = MarkerColour.entries.find { it.name == prefs.getString("marker_colour", null) }

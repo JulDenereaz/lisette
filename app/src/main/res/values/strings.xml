@@ -55,4 +55,7 @@
     <string name="marker_red">Rouge</string>
     <string name="marker_found">(repère trouvé, incliné de %1$d°)</string>
     <string name="marker_missing">(repère non trouvé : toute la fenêtre est lue)</string>
+    <string name="setting_lamp">Allumer la lampe pour la photo s’il fait sombre</string>
+    <string name="light_lamp">(lumière : environ %1$d lux, lampe allumée)</string>
+    <string name="light_no_lamp">(lumière : environ %1$d lux, sans lampe)</string>
 </resources>

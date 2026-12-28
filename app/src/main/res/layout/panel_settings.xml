@@ -89,6 +89,12 @@
                 android:text="@string/german" />
         </RadioGroup>
 
+        <CheckBox
+            android:id="@+id/lamp"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/setting_lamp" />
+
         <TextView
             style="@style/SettingLabel"
             android:text="@string/setting_marker" />

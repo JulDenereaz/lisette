@@ -31,6 +31,9 @@ class SettingsPanel(private val views: PanelSettingsBinding, private val setting
             { settings.keepSpeakingMs = (it * 1000).toLong() },
         ) { context.getString(R.string.setting_keep_speaking, it.roundToInt()) }
 
+        views.lamp.isChecked = settings.lampWhenDark
+        views.lamp.setOnCheckedChangeListener { _, checked -> settings.lampWhenDark = checked }
+
         val markers = mapOf(
             R.id.markerNone to null,
             R.id.markerGreen to MarkerColour.GREEN,

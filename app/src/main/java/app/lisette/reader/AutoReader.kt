@@ -134,7 +134,7 @@ class AutoReader(
     private suspend fun captureAndRead() {
         try {
             val start = SystemClock.elapsedRealtime()
-            val photo = camera.takePhoto(onShutter = ::beep).crop(settings.window)
+            val photo = camera.takePhoto(settings.lampWhenDark, onShutter = ::beep).crop(settings.window)
             val captured = SystemClock.elapsedRealtime()
             val (result, marker) = coroutineScope {
                 val marker = async(Dispatchers.Default) { findMarker(photo) }
