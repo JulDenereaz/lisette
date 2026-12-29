@@ -220,6 +220,15 @@
                 style="@style/SettingSection"
                 android:text="@string/section_app" />
 
+            <CheckBox
+                android:id="@+id/homeScreen"
+                style="@style/SettingChoice"
+                android:text="@string/setting_home" />
+
+            <TextView
+                style="@style/SettingHint"
+                android:text="@string/hint_home" />
+
             <Button
                 android:id="@+id/pin"
                 style="@style/PanelButton"

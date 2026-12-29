@@ -74,7 +74,22 @@ The default suits an 18 × 6 cm window seen from 15 cm.
 *Pin the app* prevents leaving it by accident. To leave, use *Unpin the app* in the settings. Pinning
 ends when the phone restarts.
 
-### 4. Use an L-shaped marker (optional)
+### 4. Open Lisette when the phone is turned on (optional)
+
+For a phone used only for reading: turn it on, and Lisette is there. Nothing on the phone is erased.
+
+1. In the settings, tick *Open Lisette when the phone is turned on*, then choose Lisette as the home
+   screen. The Home button now leads to it too.
+2. In the phone's own settings, remove the screen lock (PIN, fingerprint).
+3. Take out the SIM card or turn off its PIN, or the phone asks for it at every start.
+
+Without a screen lock, anyone holding the phone can open what is on it: first sign out of personal
+accounts and remove private photos. Notifications and other apps can still be reached; pinning prevents
+that until the next restart.
+
+To get the usual home screen back, untick the setting.
+
+### 5. Use an L-shaped marker (optional)
 
 A loose, flat L picks the text to read. Lay its vertical arm left of the text and its horizontal arm
 under the last line: Lisette reads what is inside. Without the L in view, it reads the whole window.
@@ -96,6 +111,7 @@ under the last line: Lisette reads what is inside. Without the L in view, it rea
 | Stillness before reading | How long the stand must rest before reading |
 | Voice continues while sliding | How long the voice survives a slide |
 | Movement sensitivity | Lower it if nudges count as movement, raise it if slides go unnoticed |
+| Open Lisette when the phone is turned on | Makes Lisette the home screen, see [first setup](#4-open-lisette-when-the-phone-is-turned-on-optional) |
 | Technical view | Live state, movement scores, photographed area, recognised text, timings |
 
 In the technical view, *drift* is the difference from the resting position. It counts as movement above

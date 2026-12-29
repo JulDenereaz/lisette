@@ -14,6 +14,7 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+import android.provider.Settings.ACTION_HOME_SETTINGS
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -37,11 +38,13 @@ import app.lisette.motion.Motion
 import app.lisette.reader.AutoReader
 import app.lisette.reader.Reading
 import app.lisette.reader.ReadingState
+import app.lisette.settings.HomeScreen
 import app.lisette.settings.Settings
 import app.lisette.speech.Speaker
 import app.lisette.speech.SpokenSentence
 import app.lisette.text.displayPart
 import app.lisette.window.WindowRect
+import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +89,9 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The home screen and the app icon each open one of their own. Two would fight over the camera.
+        running?.get()?.finishAndRemoveTask()
+        running = WeakReference(this)
         views = ActivityMainBinding.inflate(layoutInflater)
         setContentView(views.root)
         volumeControlStream = AudioManager.STREAM_MUSIC
@@ -98,6 +104,12 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
         setUpButtons()
         show(if (savedInstanceState?.getBoolean(KEY_IN_SETTINGS) == true) Screen.SETTINGS else Screen.USER)
         if (!hasCameraPermission() && savedInstanceState == null) requestCamera.launch(CAMERA)
+    }
+
+    /** As the home screen, the Home button leads back to reading. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME) && screen != Screen.USER) show(Screen.USER)
     }
 
     override fun onStart() {
@@ -124,6 +136,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
     }
 
     override fun onDestroy() {
+        if (running?.get() === this) running = null
         reader.close()
         speaker.close()
         camera.close()
@@ -187,6 +200,14 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             testFrench.setOnClickListener { testVoice(R.string.sample_french, Language.FRENCH) }
             testGerman.setOnClickListener { testVoice(R.string.sample_german, Language.GERMAN) }
             testEnglish.setOnClickListener { testVoice(R.string.sample_english, Language.ENGLISH) }
+            val home = HomeScreen(applicationContext)
+            homeScreen.isChecked = home.isOffered
+            homeScreen.setOnCheckedChangeListener { _, checked ->
+                if (checked != home.isOffered) { // Android also calls this while restoring the screen.
+                    home.isOffered = checked
+                    if (checked) open(Intent(ACTION_HOME_SETTINGS))
+                }
+            }
             pin.setOnClickListener { togglePin() }
             openDebug.setOnClickListener { show(Screen.DEBUG) }
         }
@@ -457,6 +478,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
     private fun describe(e: Exception) = getString(R.string.error, e.message ?: e.javaClass.simpleName)
 
     private companion object {
+        var running: WeakReference<MainActivity>? = null
         const val THUMBNAIL_PX = 1000
         const val KEY_IN_SETTINGS = "in_settings"
         val ORANGE = Color.rgb(255, 152, 0)

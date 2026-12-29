@@ -73,4 +73,6 @@
     <string name="resume">Weiter</string>
     <string name="repeat">Nochmals</string>
     <string name="setting_touch_buttons">Berühren des Bildschirms zeigt die Tasten Pause und Nochmals</string>
+    <string name="setting_home">Lisette beim Einschalten des Telefons öffnen</string>
+    <string name="hint_home">Wählen Sie danach Lisette als Startbildschirm. Haken entfernen, um den üblichen Startbildschirm zurückzuholen.</string>
 </resources>

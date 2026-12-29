@@ -73,4 +73,6 @@
     <string name="resume">Resume</string>
     <string name="repeat">Repeat</string>
     <string name="setting_touch_buttons">Touching the screen shows the Pause and Repeat buttons</string>
+    <string name="setting_home">Open Lisette when the phone is turned on</string>
+    <string name="hint_home">Then choose Lisette as the home screen. Untick to get the phone’s usual home screen back.</string>
 </resources>

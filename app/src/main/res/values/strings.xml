@@ -81,4 +81,6 @@
     <string name="resume">Reprendre</string>
     <string name="repeat">Répéter</string>
     <string name="setting_touch_buttons">Toucher l’écran affiche les boutons Pause et Répéter</string>
+    <string name="setting_home">Ouvrir Lisette quand on allume le téléphone</string>
+    <string name="hint_home">Choisissez ensuite Lisette comme écran d’accueil. Décochez pour retrouver l’accueil habituel du téléphone.</string>
 </resources>
