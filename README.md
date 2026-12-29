@@ -1,32 +1,124 @@
 # Lisette
 
-A talking magnifier for someone with low vision. A phone sits in a stand about 15 cm above the
-page. Slide the stand over a text and hold it still: the app reads the window aloud, in French,
-German or English. No buttons, no internet.
+**A talking magnifier for people with low vision.** An Android phone sits in a stand about 15 cm above
+the page. Slide it over a text, hold it still, and it reads aloud in French, German or English.
+
+- **Hands-free:** it notices by itself when to read, continue or stop.
+- **Offline:** no internet permission, no account. Nothing is saved.
+- **Easy to see:** what is being said appears in very large print.
+
+| Reading | After one tap |
+|---|---|
+| ![A sentence in very large yellow letters on black](docs/reading.png) | ![Two huge buttons, Pause and Répéter](docs/buttons.png) |
 
 Built for a Huawei P30 Pro (Android 10). Runs on Android 8 and later.
 
+> [!WARNING]
+> Text recognition can make mistakes. Do not rely on it for medicine doses or payment amounts.
+
+## Contents
+
+[Everyday use](#everyday-use) · [Installation](#installation) · [First setup](#first-setup) ·
+[Settings](#settings) · [Limits](#limits) · [Privacy](#privacy) · [Development](#development)
+
 ## Everyday use
 
-1. Slide the stand over the text and let go. After about a second it beeps and reads.
-2. Slide down gently, keeping two or three lines in common. The voice carries on without repeating.
-3. Lift the stand away, or keep moving for 3 seconds, and the voice stops.
+1. **Read:** slide the stand over the text and let go. After about a second it beeps and reads.
+2. **Continue:** slide down gently, keeping two or three lines in common. The voice carries on without
+   repeating.
+3. **Stop:** lift the stand away, or keep moving for 3 seconds.
 
-- The screen shows what is being said, in very large print. Touching it does nothing.
-- A text read less than 30 seconds ago is not read again.
+**Pause and Repeat.** Tap the screen once to show two huge buttons. They go away after 5 seconds, but
+stay while paused.
+
+- *Pause* becomes *Resume*, which starts again at the interrupted sentence. Moving to another text also
+  ends the pause.
+- *Repeat* reads what is under the phone once more.
+
+**Good to know**
+
+- Text being read is yellow; the app's own messages are white.
+- A text read less than 30 seconds ago is not read again, unless you press *Repeat*.
 - The volume keys work as usual.
 
-**Settings:** hold one finger still on the screen for 3 seconds.
+## Installation
 
-## Download
+1. On the phone, download the APK from the
+   [latest release](https://github.com/JulDenereaz/lisette/releases/latest).
+2. Open it and allow the installation.
+3. Follow the [first setup](#first-setup).
 
-Get the APK from the [latest release](https://github.com/JulDenereaz/lisette/releases/latest), open
-it on the phone and allow the installation. Then follow [First setup](#first-setup).
+## First setup
 
-## Build
+To open the settings, **hold one finger still on the screen for 3 seconds**, until the bar at the bottom
+is full. The app's language (French, German or English) is the first setting.
 
-Needs JDK 17+ and the Android SDK (platform 36, build-tools 36.0.0). `local.properties` holds the
-SDK path (`sdk.dir=...`) and is specific to each machine.
+### 1. Install the voices
+
+The phone needs *offline* French (France) and German (Germany) voices. If one is missing, the app says
+so: tap *Install voices* in the settings. An English voice is optional; without it, English text is read
+with the French voice.
+
+This needs Wi-Fi once, with **airplane mode off**. Otherwise the download cancels silently, even on
+Wi-Fi.
+
+### 2. Adjust the window
+
+Put the phone in the stand. Tap *Adjust the window*, drag the yellow corners onto the edges of the
+stand's window, then *Save*. Only that area is read. Do it again if the phone moves in the stand.
+
+The default suits an 18 × 6 cm window seen from 15 cm.
+
+### 3. Pin the app (optional)
+
+*Pin the app* prevents leaving it by accident. To leave, use *Unpin the app* in the settings. Pinning
+ends when the phone restarts.
+
+### 4. Use an L-shaped marker (optional)
+
+A loose, flat L picks the text to read. Lay its vertical arm left of the text and its horizontal arm
+under the last line: Lisette reads what is inside. Without the L in view, it reads the whole window.
+
+- **Colour:** matte green, blue, bright pink or red, chosen in the settings. Red is the least reliable:
+  it is common in print and close to skin.
+- **Check:** in the settings, the L is drawn in cyan over the camera picture as soon as it is seen.
+- **Handling:** hold it by the right end of its horizontal arm. Moving it back to a text reads that text
+  again at once.
+
+## Settings
+
+| Setting | Meaning |
+|---|---|
+| Voice speed | 100 % is the voice's normal speed |
+| Default reading language | Used until a longer text shows which language it is |
+| Light the lamp… | Lights the phone's lamp for the photo when the page has less than about 40 lux |
+| Touching the screen shows… | Turn off if the Pause and Repeat buttons get in the way |
+| Stillness before reading | How long the stand must rest before reading |
+| Voice continues while sliding | How long the voice survives a slide |
+| Movement sensitivity | Lower it if nudges count as movement, raise it if slides go unnoticed |
+| Technical view | Live state, movement scores, photographed area, recognised text, timings |
+
+In the technical view, *drift* is the difference from the resting position. It counts as movement above
+45 (55 to 35 for sensitivity 1 to 5).
+
+## Limits
+
+- Handwriting is not supported.
+- Text touching the edge of the window counts as cut off and is not read: slide a little.
+
+## Privacy
+
+- The app has no INTERNET permission. ML Kit's usage-statistics uploader is removed from the manifest.
+- Photos and text stay in memory; nothing is saved or logged.
+- Screenshots of the reading screen are blocked, which also keeps letters out of the pictures Android
+  saves for the recent-apps list. They are possible in the settings and technical view.
+
+## Development
+
+### Build
+
+Needs JDK 17+ and the Android SDK (platform 36, build-tools 36.0.0). `local.properties` holds the SDK
+path (`sdk.dir=...`) and is specific to each machine.
 
 ```sh
 export JAVA_HOME=~/.jdks/temurin-17
@@ -34,86 +126,35 @@ export JAVA_HOME=~/.jdks/temurin-17
 ```
 
 For a signed release, put `lisette.p12` and `password.txt` in `~/.config/lisette-signing` and run
-`./gradlew assembleRelease`. A debug build and a release cannot replace each other: uninstall first.
+`./gradlew assembleRelease`.
 
-## Install from a computer
+### Install from a computer
 
-1. Settings > About phone: tap *Build number* 7 times.
+1. On the phone, Settings > About phone: tap *Build number* 7 times.
 2. Settings > System & updates > Developer options: enable *USB debugging*.
 3. Plug in the phone, choose *Transfer files*, accept the debugging prompt.
 4. `adb install -r app-debug.apk`
 
+Updating with `-r` keeps the settings. A debug build and a release cannot replace each other: uninstall
+first, which erases the settings.
+
 WSL does not see USB devices by default. Use the Windows build of
-[platform-tools](https://developer.android.com/tools/releases/platform-tools) from PowerShell, or
-copy the APK to the phone and open it there. Updating with `-r` keeps the settings.
+[platform-tools](https://developer.android.com/tools/releases/platform-tools), or copy the APK to the
+phone and open it there.
 
-## First setup
-
-### Voices
-
-The phone needs *offline* French (France) and German (Germany) voices. If one is missing, the app
-says so, and *Installer les voix* in the settings opens Google's download screen. An English voice (any
-country) is optional: only the settings mention it when it is missing, and English text is then
-read with the French voice.
-
-This needs Wi-Fi once, with **airplane mode off**: otherwise the download cancels silently, even on
-Wi-Fi. Airplane mode can be turned back on afterwards. The phone's own language does not matter.
-
-### Window calibration
-
-Put the phone in the stand. Settings > *Régler la fenêtre*: drag the yellow corners onto the edges
-of the window, then *Enregistrer*. Only that area is read. Redo it if the phone moves in the stand.
-The default suits an 18 x 6 cm window seen from 15 cm.
-
-### Screen pinning
-
-Settings > *Épingler l'application*, then confirm. She can no longer leave the app by accident. To
-leave, use *Désépingler l'application* in the settings. Pinning ends when the phone restarts.
-
-### L-shaped marker (optional)
-
-A loose, flat L in matte green, blue, bright pink or red picks the text to read. Lay it with its vertical arm
-left of the text and its horizontal arm underlining the last line. Lisette reads what is inside: the
-height of the vertical arm decides how much. Without the L in view, the whole window is read.
-
-Choose its colour under *Repère en L*. Red is the least reliable: it is common in print and
-close to skin, so fingers on the L can hide it. Hold the L by the right end of its horizontal arm. Moving the L back to a text reads it again at once, without the 30-second wait.
-
-The technical view shows live whether the L is seen, and draws it in cyan over the camera picture.
-
-### App language
-
-The screens and spoken messages exist in French, German and English: see the top of the settings. At
-first the app follows the phone, or uses English. This README uses the French names. The language of
-the text being read is detected separately.
-
-### Other settings
-
-| Setting | Meaning |
-|---|---|
-| Vitesse de la voix | Speech rate; 100 % is the voice's normal speed |
-| Langue de lecture par défaut | Used until a longer text shows which language it is |
-| Immobilité avant lecture | How long the stand must rest before reading |
-| Sensibilité au mouvement | Lower it if nudges count as movement, raise it if slides go unnoticed |
-| La voix continue en glissant | How long the voice survives a slide |
-| Allumer la lampe… | Lights the phone's lamp during the photo when the page has less than about 40 lux |
-| Vue technique | Live state, motion scores, photographed area, recognised text, timings |
-
-In the technical view, *écart* is the difference from the resting position. It counts as movement
-above 45 (55 to 35 for sensitivity 1 to 5).
-
-## Tests
-
-`./gradlew testDebugUnitTest` runs the pure Kotlin tests. On a device:
+### Test
 
 ```sh
+./gradlew testDebugUnitTest    # pure Kotlin, no device needed
+
+# On a device
 ./gradlew assembleDebug assembleDebugAndroidTest
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w app.lisette.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-## Code
+### Code
 
 | Package | Role | Pure Kotlin |
 |---|---|---|
@@ -122,25 +163,12 @@ adb shell am instrument -w app.lisette.test/androidx.test.runner.AndroidJUnitRun
 | `ocr` | ML Kit text recognition | |
 | `text` | Row order, joining, sentences, overlap, pronunciation | yes |
 | `language` | French, German or English per paragraph | decision only |
-| `speech` | Offline voices, sentence queue | |
+| `speech` | Offline voices, sentence queue, pause | |
 | `reader` | State machine (pure), and `AutoReader`, which connects everything | in part |
 | `marker` | Finds the L and the lines inside it | yes |
 | `window` | Window geometry | yes |
 | `settings` | Saved settings | |
-| `ui` | The reader's screen, settings, technical view | |
-
-## Privacy
-
-- No INTERNET permission. ML Kit's usage-statistics uploader is removed from the manifest.
-- Photos and text stay in memory; nothing is saved or logged.
-- Screenshots of the reading screen are blocked, which also keeps letters out of the pictures
-  Android saves for the recent-apps list. They are possible in the settings and technical view.
-
-## Limits
-
-- OCR can misread. **Do not rely on it for medicine doses or payment amounts.**
-- Handwriting is not supported.
-- Text touching the edge of the window counts as cut off and is not read: slide a little.
+| `ui` | The reader's screen and buttons, settings, technical view | |
 
 ## Licence
 
