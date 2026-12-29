@@ -44,6 +44,11 @@ class Settings(context: Context, name: String = "settings") {
         get() = prefs.getBoolean("lamp_when_dark", true)
         set(value) = prefs.edit().putBoolean("lamp_when_dark", value).apply()
 
+    /** Whether touching the reader's screen offers Pause and Repeat. */
+    var touchButtons: Boolean
+        get() = prefs.getBoolean("touch_buttons", true)
+        set(value) = prefs.edit().putBoolean("touch_buttons", value).apply()
+
     /** Language of the screens and spoken messages. At first the phone's, if available. */
     var appLanguage: Language
         get() = fromCode(prefs.getString("app_language", null))

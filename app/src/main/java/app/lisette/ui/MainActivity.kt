@@ -51,7 +51,12 @@ import kotlinx.coroutines.withContext
 
 /** Shows the reader's screen and, behind a 3-second press, the settings. */
 class MainActivity : ComponentActivity(), AutoReader.Listener {
-    private enum class Screen { USER, SETTINGS, CALIBRATION, DEBUG }
+    private enum class Screen {
+        USER, SETTINGS, CALIBRATION, DEBUG;
+
+        /** Whether the L is drawn live over the camera picture. */
+        val showsMarker get() = this == SETTINGS || this == DEBUG
+    }
 
     private lateinit var views: ActivityMainBinding
     private lateinit var camera: CameraController
@@ -147,7 +152,24 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
     }
 
     private fun setUpButtons() {
-        views.user.onHold = { show(Screen.SETTINGS) }
+        with(views.user) {
+            onHold = { show(Screen.SETTINGS) }
+            onTouched = reader::onTouch
+            onTap = { if (settings.touchButtons) offerButtons() }
+            buttons.onPause = {
+                if (speaker.isPaused) {
+                    speaker.resume()
+                    hideButtons()
+                } else {
+                    speaker.pause()
+                    offerButtons()
+                }
+            }
+            buttons.onRepeat = {
+                hideButtons()
+                reader.repeat()
+            }
+        }
         // On the user's screen, Back does nothing.
         onBackPressedDispatcher.addCallback(this) {
             when (screen) {
@@ -178,12 +200,16 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             cancel.setOnClickListener { show(Screen.SETTINGS) }
         }
         views.debug.back.setOnClickListener { show(Screen.SETTINGS) }
+        views.settings.version.text =
+            getString(R.string.version, packageManager.getPackageInfo(packageName, 0).versionName)
         views.debug.device.text = describeBackCameras(this)
     }
 
     /** Leaving calibration shows the saved window again, which drops unsaved changes. */
     private fun show(next: Screen) {
         speaker.stop()
+        // Problems are at the top. Coming back from another panel keeps the place.
+        if (screen == Screen.USER) views.settings.scroll.scrollTo(0, 0)
         screen = next
         views.user.isVisible = next == Screen.USER
         views.settings.root.isVisible = next == Screen.SETTINGS
@@ -192,7 +218,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
         views.overlay.editing = next == Screen.CALIBRATION
         views.overlay.window = settings.window
         views.overlay.marker = null
-        camera.onPicture = if (next == Screen.DEBUG) ::watchMarker else null
+        camera.onPicture = if (next.showsMarker) ::watchMarker else null
         if (settings.markerColour == null) {
             showMarkerState(R.string.marker_live_off, Color.LTGRAY)
         } else {
@@ -252,12 +278,26 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
 
     // Reading
 
+    /** While paused they stay, so that the way back is always in sight. */
+    private fun offerButtons() {
+        val first = when {
+            !reader.isReading -> null
+            speaker.isPaused -> PauseButton.RESUME
+            else -> PauseButton.PAUSE
+        }
+        views.user.showButtons(first, reader.canRepeat, stay = speaker.isPaused)
+    }
+
+    private fun hideButtons() = views.user.showButtons(null, repeat = false)
+
     /** [sentence] is null once speech has ended or was stopped. */
     private fun showSpeech(sentence: String?, position: Int) {
         if (sentence == null) {
             reader.onSpeechEnded()
+            hideButtons() // Rather than change them under her finger.
             showProblems()
         } else {
+            views.user.isMessage = false
             views.user.text = displayPart(sentence, position)
         }
     }
@@ -313,13 +353,17 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
         }
     }
 
-    /** Live check in the technical view; reading itself looks for the marker in the photo. */
+    /** Live check in the settings and the technical view; reading itself looks for the marker in the photo. */
     private fun watchMarker(picture: PixelImage) {
         if (markerSearch?.isActive == true) return
-        val colour = settings.markerColour ?: return
+        val colour = settings.markerColour
+        if (colour == null) {
+            views.overlay.marker = null // Just switched off in the settings.
+            return
+        }
         markerSearch = lifecycleScope.launch {
             val search = withContext(Dispatchers.Default) { lookForMarker(picture, colour) }
-            if (screen != Screen.DEBUG) return@launch
+            if (!screen.showsMarker) return@launch
             views.overlay.marker = search.marker?.inside(window, picture.width.toFloat() / picture.height)
             when {
                 search.marker != null -> showMarkerState(R.string.marker_live_found, Color.GREEN)
@@ -368,6 +412,7 @@ class MainActivity : ComponentActivity(), AutoReader.Listener {
             pin.setText(if (isPinned()) R.string.unpin else R.string.pin)
         }
         if (!speaker.isSpeaking) {
+            views.user.isMessage = true
             views.user.text = when {
                 problem != null -> getString(R.string.hold_for_settings, problem)
                 !cameraReady || speaker.state == Speaker.State.STARTING -> getString(R.string.starting)

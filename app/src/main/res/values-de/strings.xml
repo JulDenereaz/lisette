@@ -32,10 +32,10 @@
     <string name="close">Einstellungen schliessen</string>
     <string name="back">Zurück</string>
     <string name="setting_slider">Regler für die Einstellung darüber</string>
-    <string name="setting_rate">Sprechtempo: %1$d %%</string>
-    <string name="setting_stillness">Ruhe vor dem Vorlesen: %1$s s</string>
+    <string name="setting_rate">Sprechtempo: %1$d\u00A0%%</string>
+    <string name="setting_stillness">Ruhe vor dem Vorlesen: %1$s\u00A0s</string>
     <string name="setting_sensitivity">Bewegungsempfindlichkeit: %1$d von 5</string>
-    <string name="setting_keep_speaking">Stimme spricht beim Schieben weiter: %1$d s</string>
+    <string name="setting_keep_speaking">Stimme spricht beim Schieben weiter: %1$d\u00A0s</string>
     <string name="setting_language">Standardsprache beim Vorlesen</string>
     <string name="french">Französisch</string>
     <string name="german">Deutsch</string>
@@ -65,4 +65,12 @@
     <string name="english_missing">Freiwillig: Um Englisch zu lesen, tippen Sie auf „Stimmen installieren“ und laden Sie „Englisch (Vereinigtes Königreich)“ herunter. Dafür braucht es WLAN, ohne Flugmodus.</string>
     <string name="setting_app_language">Sprache der App</string>
     <string name="camera_line">id %1$s: %2$s mm (≈%3$s mm äquiv.), %4$s, Nahgrenze %5$s</string>
+    <string name="section_voice">Stimme</string>
+    <string name="section_reading">Vorlesen</string>
+    <string name="section_app">App</string>
+    <string name="hint_sensitivity">Tiefer stellen, wenn kleine Stösse das Vorlesen unterbrechen. Höher stellen, wenn ein Verschieben nicht bemerkt wird.</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Weiter</string>
+    <string name="repeat">Nochmals</string>
+    <string name="setting_touch_buttons">Berühren des Bildschirms zeigt die Tasten Pause und Nochmals</string>
 </resources>

@@ -14,20 +14,18 @@
 
         <Button
             android:id="@+id/save"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/PanelButton.Main"
+            android:layout_marginTop="12dp"
             android:text="@string/save" />
 
         <Button
             android:id="@+id/useDefault"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/PanelButton"
             android:text="@string/use_default" />
 
         <Button
             android:id="@+id/cancel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/PanelButton"
             android:text="@string/cancel" />
     </LinearLayout>
 </ScrollView>

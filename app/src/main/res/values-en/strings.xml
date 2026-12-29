@@ -32,10 +32,10 @@
     <string name="close">Close settings</string>
     <string name="back">Back</string>
     <string name="setting_slider">Slider for the setting above</string>
-    <string name="setting_rate">Voice speed: %1$d %%</string>
-    <string name="setting_stillness">Stillness before reading: %1$s s</string>
+    <string name="setting_rate">Voice speed: %1$d\u00A0%%</string>
+    <string name="setting_stillness">Stillness before reading: %1$s\u00A0s</string>
     <string name="setting_sensitivity">Movement sensitivity: %1$d of 5</string>
-    <string name="setting_keep_speaking">Voice continues while sliding: %1$d s</string>
+    <string name="setting_keep_speaking">Voice continues while sliding: %1$d\u00A0s</string>
     <string name="setting_language">Default reading language</string>
     <string name="french">French</string>
     <string name="german">German</string>
@@ -65,4 +65,12 @@
     <string name="english_missing">Optional: to read English, tap “Install voices” and download “English (United Kingdom)”. This needs Wi-Fi, with airplane mode off.</string>
     <string name="setting_app_language">App language</string>
     <string name="camera_line">id %1$s: %2$s mm (≈%3$s mm equiv.), %4$s, closest focus %5$s</string>
+    <string name="section_voice">Voice</string>
+    <string name="section_reading">Reading</string>
+    <string name="section_app">App</string>
+    <string name="hint_sensitivity">Lower it if small knocks interrupt the reading. Raise it if moving the stand goes unnoticed.</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="repeat">Repeat</string>
+    <string name="setting_touch_buttons">Touching the screen shows the Pause and Repeat buttons</string>
 </resources>

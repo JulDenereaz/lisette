@@ -1,220 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <!-- Outside the scrolling part: always within reach. -->
+    <Button
+        android:id="@+id/close"
+        style="@style/PanelButton.Main"
+        android:text="@string/close" />
+
+    <ScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1">
 
-        <Button
-            android:id="@+id/close"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/close" />
+            android:orientation="vertical"
+            android:paddingBottom="16dp">
 
-        <TextView
-            android:id="@+id/problem"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="#FF8A80"
-            android:textSize="16sp"
-            android:visibility="gone" />
+            <TextView
+                android:id="@+id/problem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="#FF8A80"
+                android:textSize="16sp"
+                android:visibility="gone" />
 
-        <Button
-            android:id="@+id/grantCamera"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:text="@string/grant_permission" />
+            <Button
+                android:id="@+id/grantCamera"
+                style="@style/PanelButton"
+                android:text="@string/grant_permission"
+                android:visibility="gone" />
 
-        <Button
-            android:id="@+id/installVoices"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:text="@string/install_voices" />
+            <Button
+                android:id="@+id/installVoices"
+                style="@style/PanelButton"
+                android:text="@string/install_voices"
+                android:visibility="gone" />
 
-        <TextView
-            style="@style/SettingLabel"
-            android:text="@string/setting_app_language" />
+            <!-- First, so that it can be found by someone who cannot read the rest. -->
+            <TextView
+                style="@style/SettingSection"
+                android:text="@string/setting_app_language" />
 
-        <RadioGroup
-            android:id="@+id/appLanguages"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+            <RadioGroup
+                android:id="@+id/appLanguages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-            <RadioButton
-                android:id="@+id/appFrench"
+                <RadioButton
+                    android:id="@+id/appFrench"
+                    style="@style/SettingChoice"
+                    android:text="@string/app_french" />
+
+                <RadioButton
+                    android:id="@+id/appGerman"
+                    style="@style/SettingChoice"
+                    android:text="@string/app_german" />
+
+                <RadioButton
+                    android:id="@+id/appEnglish"
+                    style="@style/SettingChoice"
+                    android:text="@string/app_english" />
+            </RadioGroup>
+
+            <TextView
+                style="@style/SettingSection"
+                android:text="@string/section_voice" />
+
+            <TextView
+                android:id="@+id/rateLabel"
+                style="@style/SettingLabel" />
+
+            <SeekBar
+                android:id="@+id/rate"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="@string/app_french" />
+                android:contentDescription="@string/setting_slider" />
 
-            <RadioButton
-                android:id="@+id/appGerman"
+            <Button
+                android:id="@+id/testFrench"
+                style="@style/PanelButton"
+                android:text="@string/test_french" />
+
+            <Button
+                android:id="@+id/testGerman"
+                style="@style/PanelButton"
+                android:text="@string/test_german" />
+
+            <Button
+                android:id="@+id/testEnglish"
+                style="@style/PanelButton"
+                android:text="@string/test_english" />
+
+            <TextView
+                style="@style/SettingLabel"
+                android:text="@string/setting_language" />
+
+            <RadioGroup
+                android:id="@+id/languages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/french"
+                    style="@style/SettingChoice"
+                    android:text="@string/french" />
+
+                <RadioButton
+                    android:id="@+id/german"
+                    style="@style/SettingChoice"
+                    android:text="@string/german" />
+
+                <RadioButton
+                    android:id="@+id/english"
+                    style="@style/SettingChoice"
+                    android:text="@string/english" />
+            </RadioGroup>
+
+            <TextView
+                style="@style/SettingSection"
+                android:text="@string/section_reading" />
+
+            <Button
+                android:id="@+id/calibrate"
+                style="@style/PanelButton"
+                android:text="@string/calibrate" />
+
+            <CheckBox
+                android:id="@+id/lamp"
+                style="@style/SettingChoice"
+                android:text="@string/setting_lamp"
+                android:layout_marginTop="8dp" />
+
+            <CheckBox
+                android:id="@+id/touchButtons"
+                style="@style/SettingChoice"
+                android:text="@string/setting_touch_buttons" />
+
+            <TextView
+                android:id="@+id/stillnessLabel"
+                style="@style/SettingLabel" />
+
+            <SeekBar
+                android:id="@+id/stillness"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="@string/app_german" />
+                android:contentDescription="@string/setting_slider" />
 
-            <RadioButton
-                android:id="@+id/appEnglish"
+            <TextView
+                android:id="@+id/keepSpeakingLabel"
+                style="@style/SettingLabel" />
+
+            <SeekBar
+                android:id="@+id/keepSpeaking"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="@string/app_english" />
-        </RadioGroup>
+                android:contentDescription="@string/setting_slider" />
 
-        <Button
-            android:id="@+id/calibrate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/calibrate" />
+            <TextView
+                android:id="@+id/sensitivityLabel"
+                style="@style/SettingLabel" />
 
-        <TextView
-            android:id="@+id/rateLabel"
-            style="@style/SettingLabel" />
-
-        <SeekBar
-            android:id="@+id/rate"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:contentDescription="@string/setting_slider" />
-
-        <Button
-            android:id="@+id/testFrench"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/test_french" />
-
-        <Button
-            android:id="@+id/testGerman"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/test_german" />
-
-        <Button
-            android:id="@+id/testEnglish"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/test_english" />
-
-        <TextView
-            style="@style/SettingLabel"
-            android:text="@string/setting_language" />
-
-        <RadioGroup
-            android:id="@+id/languages"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <RadioButton
-                android:id="@+id/french"
+            <SeekBar
+                android:id="@+id/sensitivity"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="@string/french" />
+                android:contentDescription="@string/setting_slider" />
 
-            <RadioButton
-                android:id="@+id/german"
+            <TextView
+                style="@style/SettingHint"
+                android:text="@string/hint_sensitivity" />
+
+            <TextView
+                style="@style/SettingSection"
+                android:text="@string/setting_marker" />
+
+            <RadioGroup
+                android:id="@+id/markers"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="@string/german" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-            <RadioButton
-                android:id="@+id/english"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="@string/english" />
-        </RadioGroup>
+                <RadioButton
+                    android:id="@+id/markerNone"
+                    style="@style/SettingChoice"
+                    android:text="@string/marker_none" />
 
-        <CheckBox
-            android:id="@+id/lamp"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="@string/setting_lamp" />
+                <RadioButton
+                    android:id="@+id/markerGreen"
+                    style="@style/SettingChoice"
+                    android:text="@string/marker_green" />
 
-        <TextView
-            style="@style/SettingLabel"
-            android:text="@string/setting_marker" />
+                <RadioButton
+                    android:id="@+id/markerBlue"
+                    style="@style/SettingChoice"
+                    android:text="@string/marker_blue" />
 
-        <RadioGroup
-            android:id="@+id/markers"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+                <RadioButton
+                    android:id="@+id/markerMagenta"
+                    style="@style/SettingChoice"
+                    android:text="@string/marker_magenta" />
 
-            <RadioButton
-                android:id="@+id/markerNone"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="@string/marker_none" />
+                <RadioButton
+                    android:id="@+id/markerRed"
+                    style="@style/SettingChoice"
+                    android:text="@string/marker_red" />
+            </RadioGroup>
 
-            <RadioButton
-                android:id="@+id/markerGreen"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="@string/marker_green" />
+            <TextView
+                style="@style/SettingSection"
+                android:text="@string/section_app" />
 
-            <RadioButton
-                android:id="@+id/markerBlue"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="@string/marker_blue" />
+            <Button
+                android:id="@+id/pin"
+                style="@style/PanelButton"
+                android:text="@string/pin" />
 
-            <RadioButton
-                android:id="@+id/markerMagenta"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="@string/marker_magenta" />
+            <Button
+                android:id="@+id/openDebug"
+                style="@style/PanelButton"
+                android:text="@string/debug" />
 
-            <RadioButton
-                android:id="@+id/markerRed"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="@string/marker_red" />
-        </RadioGroup>
-
-        <TextView
-            android:id="@+id/stillnessLabel"
-            style="@style/SettingLabel" />
-
-        <SeekBar
-            android:id="@+id/stillness"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:contentDescription="@string/setting_slider" />
-
-        <TextView
-            android:id="@+id/sensitivityLabel"
-            style="@style/SettingLabel" />
-
-        <SeekBar
-            android:id="@+id/sensitivity"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:contentDescription="@string/setting_slider" />
-
-        <TextView
-            android:id="@+id/keepSpeakingLabel"
-            style="@style/SettingLabel" />
-
-        <SeekBar
-            android:id="@+id/keepSpeaking"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:contentDescription="@string/setting_slider" />
-
-        <Button
-            android:id="@+id/pin"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/pin" />
-
-        <Button
-            android:id="@+id/openDebug"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/debug" />
-    </LinearLayout>
-</ScrollView>
+            <TextView
+                android:id="@+id/version"
+                style="@style/SettingHint" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -146,6 +146,37 @@ class ReadingStateMachineTest {
         assertFalse(machine.isSpeaking)
     }
 
+    @Test fun aTouchMayShakeTheStand() {
+        reachReading()
+        machine.onTouch(now)
+        assertEquals(nothing, run(800, recent = 60f, drift = 80f))
+        run(500)
+        assertEquals(READING, machine.state)
+    }
+
+    @Test fun movingOnAfterATouchStillCounts() {
+        reachReading()
+        machine.onTouch(now)
+        assertEquals(listOf(SILENCE), slide(6000))
+    }
+
+    @Test fun repeatingAFinishedTextIsReadingAgain() {
+        reachReading()
+        machine.onSpeechEnded()
+        machine.onRepeat(now)
+        assertEquals(READING, machine.state)
+        assertEquals(listOf(SILENCE), slide(8000))
+    }
+
+    @Test fun repeatingWhileMovingEndsLikeAnySpeech() {
+        reachReading()
+        machine.onSpeechEnded()
+        slide(1000)
+        machine.onRepeat(now)
+        assertEquals(nothing, slide(2500))
+        assertEquals(listOf(SILENCE), slide(1000))
+    }
+
     @Test fun captureWithNothingToSayWaitsForMovement() {
         run(1200)
         machine.onCaptureHandled(speaking = false)

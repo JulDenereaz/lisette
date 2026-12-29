@@ -27,7 +27,11 @@ class Speaker(
 
     var state = State.STARTING
         private set
+
+    /** Also true while paused: the reading is not over. */
     var isSpeaking = false
+        private set
+    var isPaused = false
         private set
 
     /** How many sentences of the latest reading were spoken to the end. */
@@ -61,16 +65,42 @@ class Speaker(
     /** Adds to the current reading without interrupting it, or starts one. */
     fun append(sentences: List<SpokenSentence>): Boolean {
         if (state != State.READY || sentences.isEmpty()) return isSpeaking
+        val start = queue.size
+        queue = queue + sentences
+        // While paused, they wait with the others.
+        return isPaused || sayFrom(start)
+    }
+
+    /** Falls silent but keeps the rest of the reading for [resume]. */
+    fun pause() {
+        if (!isSpeaking || isPaused) return
+        isPaused = true
+        session++
+        tts.stop()
+    }
+
+    /** Goes on from the start of the interrupted sentence. */
+    fun resume() {
+        if (!isPaused) return
+        isPaused = false
+        sayFrom(finishedSentences)
+    }
+
+    /** Hands the queue from sentence [start] to the engine. Returns false if that failed. */
+    private fun sayFrom(start: Int): Boolean {
         val voices = Language.entries.associateWith(::offlineVoice)
         // With one voice missing, reading with the wrong accent beats staying silent.
-        val fallback = voices.values.firstNotNullOfOrNull { it } ?: return false
-        val offset = queue.size
-        queue = queue + sentences
+        val fallback = voices.values.firstNotNullOfOrNull { it }
+        if (fallback == null) {
+            stop()
+            return false
+        }
         isSpeaking = true
         tts.setSpeechRate(rate)
-        sentences.forEachIndexed { i, sentence ->
+        for (i in start..queue.lastIndex) {
+            val sentence = queue[i]
             tts.voice = voices[sentence.language] ?: fallback
-            if (tts.speak(forSpeech(sentence.text), TextToSpeech.QUEUE_ADD, null, "$session:${offset + i}") != TextToSpeech.SUCCESS) {
+            if (tts.speak(forSpeech(sentence.text), TextToSpeech.QUEUE_ADD, null, "$session:$i") != TextToSpeech.SUCCESS) {
                 stop()
                 return false
             }
@@ -94,6 +124,7 @@ class Speaker(
     private fun finish() {
         if (!isSpeaking) return
         isSpeaking = false
+        isPaused = false
         queue = emptyList()
         onProgress(null, 0)
     }

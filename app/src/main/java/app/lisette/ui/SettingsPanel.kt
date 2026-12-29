@@ -37,6 +37,9 @@ class SettingsPanel(
         views.lamp.isChecked = settings.lampWhenDark
         views.lamp.setOnCheckedChangeListener { _, checked -> settings.lampWhenDark = checked }
 
+        views.touchButtons.isChecked = settings.touchButtons
+        views.touchButtons.setOnCheckedChangeListener { _, checked -> settings.touchButtons = checked }
+
         val markers = mapOf(
             R.id.markerNone to null,
             R.id.markerGreen to MarkerColour.GREEN,

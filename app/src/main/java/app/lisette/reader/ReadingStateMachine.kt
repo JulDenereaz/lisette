@@ -20,6 +20,8 @@ data class ReadingConfig(
     val confirmWhileCapturingMs: Long = 600,
     /** Speech survives a slide that comes to rest within this time. */
     val keepSpeakingMs: Long = 3_000,
+    /** Pressing the screen shakes the stand: movement right after a touch does not count. */
+    val touchGraceMs: Long = 1_000,
 )
 
 const val DEFAULT_SENSITIVITY = 3
@@ -43,6 +45,8 @@ class ReadingStateMachine(private val config: ReadingConfig = ReadingConfig()) {
 
     private var settledAt = 0L
     private var movingSince: Long? = null
+
+    private var touchedAt: Long? = null
 
     /** When the stand left the position of the last completed photo. */
     private var leftAt: Long? = null
@@ -93,8 +97,23 @@ class ReadingStateMachine(private val config: ReadingConfig = ReadingConfig()) {
         if (state == ReadingState.READING) state = ReadingState.DONE
     }
 
+    /** A finished text is being said again. */
+    fun onRepeat(timeMs: Long) {
+        isSpeaking = true
+        when (state) {
+            ReadingState.DONE -> state = ReadingState.READING
+            ReadingState.MOVING, ReadingState.SETTLING -> leftAt = timeMs
+            else -> Unit
+        }
+    }
+
+    fun onTouch(timeMs: Long) {
+        touchedAt = timeMs
+    }
+
     private fun hasMoved(timeMs: Long, motion: Motion, neededMs: Long): Boolean {
-        if (motion.drift <= config.moveThreshold) {
+        val shaken = touchedAt?.let { timeMs - it < config.touchGraceMs } ?: false
+        if (shaken || motion.drift <= config.moveThreshold) {
             movingSince = null
             return false
         }

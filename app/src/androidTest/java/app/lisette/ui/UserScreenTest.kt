@@ -65,6 +65,41 @@ class UserScreenTest {
         return held
     }
 
+    /** Taps each position in turn on a screen that offers [first] and Repeat when tapped. */
+    private fun taps(first: PauseButton?, vararg taps: Pair<Float, Long>): List<String> {
+        val pressed = mutableListOf<String>()
+        instrumentation.runOnMainSync {
+            screenForTaps = UserScreen(instrumentation.targetContext).apply {
+                layOut()
+                onTap = { pressed += "tap"; showButtons(first, repeat = true); layOut() }
+                buttons.onPause = { pressed += "pause" }
+                buttons.onRepeat = { pressed += "repeat" }
+            }
+        }
+        for ((x, wait) in taps) {
+            instrumentation.runOnMainSync {
+                for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                    val event = MotionEvent.obtain(0, 0, action, x, 500f, 0)
+                    screenForTaps.dispatchTouchEvent(event)
+                    event.recycle()
+                }
+            }
+            SystemClock.sleep(wait)
+        }
+        return pressed
+    }
+
+    private lateinit var screenForTaps: UserScreen
+
+    @Test
+    fun aTapOffersButtonsAndTheNextPressesOne() {
+        val wait = 500L
+        assertEquals(listOf("tap", "pause"), taps(PauseButton.PAUSE, 1800f to wait, 500f to 0L))
+        assertEquals(listOf("tap", "repeat"), taps(PauseButton.PAUSE, 500f to wait, 1800f to 0L))
+        assertEquals("alone, it fills the screen", listOf("tap", "repeat"), taps(null, 500f to wait, 500f to 0L))
+        assertEquals("double tap", listOf("tap"), taps(PauseButton.PAUSE, 500f to 50L, 500f to 0L))
+    }
+
     @Test
     fun onlyAStillLongPressOpensSettings() {
         val down = MotionEvent.ACTION_DOWN

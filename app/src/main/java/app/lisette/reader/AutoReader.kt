@@ -78,6 +78,9 @@ class AutoReader(
 
     // What is being said; null when silent or for a mere message.
     private var session: ReadingSession? = null
+    // The text in the last photo that had any, complete, for saying it again.
+    private var latest: ReadingPlan? = null
+    private var latestSentences = emptyList<SpokenSentence>()
     // Where the marker lay in the last photo.
     private var lastMarker: Marker? = null
     private var language = settings.defaultLanguage
@@ -100,7 +103,25 @@ class AutoReader(
         isRunning = false
         capture?.cancel()
         speaker.stop()
+        latest = null
+        latestSentences = emptyList()
     }
+
+    /** Whether a text, not just a message, is being read or paused. */
+    val isReading: Boolean get() = session != null && speaker.isSpeaking
+    val canRepeat: Boolean get() = latest != null
+
+    /** Says the text under the phone again, from its beginning. */
+    fun repeat() {
+        val plan = latest ?: return
+        speaker.stop()
+        if (!speaker.speak(latestSentences)) return
+        session = ReadingSession().apply { add(plan) }
+        machine.onRepeat(SystemClock.elapsedRealtime())
+    }
+
+    /** Call for every touch of the screen, as it may shake the stand. */
+    fun onTouch() = machine.onTouch(SystemClock.elapsedRealtime())
 
     override fun close() {
         stop()
@@ -200,6 +221,10 @@ class AutoReader(
         val texts = rows.map { it.text }
         fun sentences(plan: ReadingPlan) = plan.paragraphs.flatMap { paragraph ->
             paragraph.sentences.map { SpokenSentence(it.text, languages.getValue(paragraph.context)) }
+        }
+
+        if (rows.isNotEmpty()) {
+            latest = ReadingPlan(rows, emptySet()).also { latestSentences = sentences(it) }
         }
 
         val markerMoved = marker != null && marker.hasMovedFrom(lastMarker)

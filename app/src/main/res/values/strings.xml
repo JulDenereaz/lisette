@@ -33,10 +33,10 @@
     <string name="close">Fermer les réglages</string>
     <string name="back">Retour</string>
     <string name="setting_slider">Curseur du réglage ci-dessus</string>
-    <string name="setting_rate">Vitesse de la voix : %1$d %%</string>
-    <string name="setting_stillness">Immobilité avant lecture : %1$s s</string>
+    <string name="setting_rate">Vitesse de la voix : %1$d\u00A0%%</string>
+    <string name="setting_stillness">Immobilité avant lecture : %1$s\u00A0s</string>
     <string name="setting_sensitivity">Sensibilité au mouvement : %1$d sur 5</string>
-    <string name="setting_keep_speaking">La voix continue en glissant : %1$d s</string>
+    <string name="setting_keep_speaking">La voix continue en glissant : %1$d\u00A0s</string>
     <string name="setting_language">Langue de lecture par défaut</string>
     <string name="french">Français</string>
     <string name="german">Allemand</string>
@@ -72,4 +72,13 @@
     <string name="app_german" translatable="false">Deutsch</string>
     <string name="app_english" translatable="false">English</string>
     <string name="camera_line">id %1$s : %2$s mm (≈%3$s mm éq.), %4$s, mise au point min. %5$s</string>
+    <string name="section_voice">Voix</string>
+    <string name="section_reading">Lecture</string>
+    <string name="section_app">Application</string>
+    <string name="hint_sensitivity">Baissez-la si de petits chocs interrompent la lecture. Montez-la si l’appareil ne remarque pas qu’on le déplace.</string>
+    <string name="version" translatable="false">Lisette %1$s</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Reprendre</string>
+    <string name="repeat">Répéter</string>
+    <string name="setting_touch_buttons">Toucher l’écran affiche les boutons Pause et Répéter</string>
 </resources>
